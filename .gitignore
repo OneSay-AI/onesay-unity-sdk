@@ -1,0 +1,12 @@
+bin/
+obj/
+Library/
+Temp/
+Logs/
+UserSettings/
+MemoryCaptures/
+.vs/
+*.csproj.user
+*.suo
+*.user
+*.sln.docstates

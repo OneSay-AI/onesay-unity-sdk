@@ -1,0 +1,175 @@
+# Quickstart: AI Agent calls and hardware pairing in Unity C#
+
+[English](QUICKSTART.md) | [简体中文](QUICKSTART.zh-CN.md)
+
+Connect a Unity 2022.3 LTS+ scene or `.NET 8` app to a OneSay AI Agent voice call using unmodified upstream `LiveKit.Room` (`io.livekit.livekit-sdk`), observe and update visitor content consent, opt into E2EE media-key delivery, diagnose post-disconnect reasons, and pair OneSay OS hardware via RFC 8628 QR codes.
+
+## Prerequisites
+
+- **Unity 2022.3 LTS or later** (UPM package `com.onesay.sdk`, C# 9.0) or **`.NET SDK 8.0+`** for standalone builds and offline test verification.
+- **`System.Text.Json` runtime prerequisite:** `.NET 8+` and Unity 6+ (`.NET` CoreCLR) include `System.Text.Json` built in with zero external NuGet dependencies. On Unity 2022.3 LTS (`.NET Standard 2.1`), add `System.Text.Json` via NuGetForUnity or place managed `System.Text.Json.dll` in `Assets/Plugins/`.
+- Microphone permissions configured for your Unity target platforms (iOS `NSMicrophoneUsageDescription`, Android `RECORD_AUDIO`, macOS microphone usage description).
+- A OneSay account and project. Defaults to `OneSayEnvironment.Production` (`https://api.onesay.com`); pass `OneSayEnvironment.Custom("https://api.example.invalid")` for another regional node.
+- For guest AI Agent calls: a 43-character `join_secret` minted by your backend or Agent Call Link.
+- For authenticated Room calls and hardware pairing: a short-lived user bearer token returned by your `OneSayTokenProvider` delegate (never an `osp_*` server API key).
+
+## 1. Install packages via Unity Package Manager (UPM)
+
+Add both upstream LiveKit and OneSay to your Unity project's `Packages/manifest.json`:
+
+```json
+{
+  "dependencies": {
+    "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.1.0"
+  }
+}
+```
+
+When `io.livekit.livekit-sdk` is installed, `Runtime/LiveKit/OneSay.Sdk.LiveKit.asmdef` automatically defines `ONESAY_LIVEKIT_UNITY` through `versionDefines`, enabling `OneSayLiveKitBridge.ConnectAsync(Room, ...)` and `OneSayLiveKitBridge.AttachConsentBridge(Room, ...)` while core `Runtime/OneSay.Sdk.asmdef` remains completely decoupled from LiveKit.
+
+## 2. Join a guest AI Agent call
+
+Create a `OneSayTokenSource` and connect your own stock `LiveKit.Room` directly via `OneSayLiveKitBridge`:
+
+```csharp
+using System.Threading.Tasks;
+using LiveKit;
+using OneSay.Sdk.Control;
+using OneSay.Sdk.Control.Generated;
+using OneSay.Sdk.Rtc;
+
+using var tokenSource = OneSayTokenSource.CreateGuest(
+    joinSecret: joinSecret,
+    displayName: "Unity Visitor",
+    environment: OneSayEnvironment.Production);
+
+var room = new Room();
+var consentState = new OneSayConsentStateMachine();
+using var consentBridge = OneSayLiveKitBridge.AttachConsentBridge(room, consentState, tokenSource);
+
+// Direct handoff into stock LiveKit.Room.Connect with zero outer WebRTC timeout.
+await OneSayLiveKitBridge.ConnectAsync(
+    room,
+    tokenSource,
+    consentStateMachine: consentState);
+```
+
+`OneSayTokenSource` requests pre-join admission from `POST /v1/agent-calls/join`, stores the returned `rejoin_secret` solely in a zeroizable in-memory `byte[]` buffer for reconnects, and hands `serverUrl` + `participantToken` directly to stock `room.Connect(url, token, options)`. All upstream audio tracks, video tracks, data tracks, text/byte streams, and RPC APIs on `room` stay directly accessible.
+
+## 3. Observe and update visitor content consent
+
+Subscribe to monotonic `(state, epoch)` updates on `OneSayConsentStateMachine`, and grant or withdraw consent on the active guest seat:
+
+```csharp
+using var subscription = consentState.Subscribe(snapshot =>
+{
+    // snapshot.State (Granted / Denied / Withdrawn) and snapshot.Epoch
+});
+
+// Grant or withdraw visitor conversation content delivery consent:
+_ = await consentBridge.GrantVisitorConsentAsync(noticeVersion: "v1");
+_ = await consentBridge.WithdrawVisitorConsentAsync();
+```
+
+`OneSayConsentBridge` refreshes from `room.LocalParticipant.Attributes` on `Connected` and `Reconnected` and performs zero teardown or mutation during `Reconnecting`.
+
+## 4. End the call cleanly
+
+Disconnect your stock `LiveKit.Room` synchronously, dispose the consent bridge, and zeroize in-memory seat secrets on hangup. Allocate a fresh `OneSayTokenSource` and `Room` for the next call:
+
+```csharp
+room.Disconnect();
+tokenSource.ClearSecrets();
+```
+
+## 5. Authenticated Room admission and post-disconnect diagnosis
+
+For signed-in users joining an authorized Room (`POST /v1/rtc/connections`):
+
+```csharp
+using var control = new OneSayControlClient(
+    environment: OneSayEnvironment.Production,
+    tokenProvider: FetchShortLivedUserBearerTokenAsync);
+
+using var tokenSource = OneSayTokenSource.CreateAuthenticated(
+    control: control,
+    roomId: roomId,
+    appSessionId: appSessionId,
+    microphoneSourceId: microphoneSourceId);
+
+var room = new Room();
+await OneSayLiveKitBridge.ConnectAsync(room, tokenSource);
+
+// After room disconnects, read the authoritative OneSay call end reason:
+OneSayCallEndInfo? endInfo = await OneSayCallDiagnosis.FetchCallEndReasonAsync(
+    tokenSource: tokenSource);
+```
+
+`OneSayTokenSource` automatically retries HTTP `202 Accepted` Room preparation responses using bounded `<key>:ready-<n>` idempotency keys (validated within the 255-byte OpenAPI ceiling).
+
+## 6. Device-initiated calls and opt-in E2EE key delivery
+
+For OneSay OS device principals (`POST /v1/devices/{device_id}/agent-calls`; omits `OneSay-Registry-Digest` automatically):
+
+```csharp
+using var deviceTokenSource = OneSayTokenSource.CreateDevice(
+    deviceId: deviceId,
+    deviceAccessTokenProvider: FetchDeviceAccessTokenAsync,
+    environment: OneSayEnvironment.Production);
+
+var room = new Room();
+await OneSayLiveKitBridge.ConnectAsync(room, deviceTokenSource);
+
+// After disconnect, query matching room end_reason (returns null when no entry matches roomId):
+OneSayCallEndInfo? diagnosis = await OneSayCallDiagnosis.FetchCallEndReasonAsync(
+    tokenSource: deviceTokenSource);
+```
+
+When an authenticated Room uses `mediaEncryption: "e2ee"`, attach `OneSayE2eeKeyPoller.FromControl(...)` to your `IOneSayMediaKeySink` implementation. It polls `GET /v1/rtc/connections/{id}/media-keys` every 15 seconds, installs receiver keys and future sender epochs before activating the active sender epoch, supports pure-BCL RFC 5869 HKDF-SHA256 derivation (`OneSayE2eeKeyPoller.DeriveHkdfSha256`), and retains existing installed keys on transient HTTP/429 failures.
+
+## 7. Hardware companion QR pairing (RFC 8628)
+
+```csharp
+ParsedPairingQrCode parsed = OneSayHardwarePairing.ParsePairingQrUrl(scannedUrl);
+using var control = new OneSayControlClient(
+    environment: OneSayEnvironment.Production,
+    tokenProvider: FetchShortLivedUserBearerTokenAsync);
+
+OneSayResponse<DevicePairingLookupResource> preview =
+    await control.LookupDevicePairingAsync(parsed.UserCode);
+
+OneSayResponse<DevicePairingClaimResource> claimed =
+    await control.ClaimDevicePairingAsync(
+        new DevicePairingConfirmRequest(
+            userCode: parsed.UserCode,
+            workspaceMode: "personal_default"));
+
+OneSayResponse<IReadOnlyList<MyDeviceSummary>> devices =
+    await control.ListMyDevicesAsync();
+```
+
+`ParsePairingQrUrl` enforces the exact path whitelist (`/pair`, `/pair/`, `/cloud/pair`, `/cloud/pair/`), rejects `#fragment` and duplicate `code`/`user_code` parameters, normalizes 6-character Crockford Base32 codes, and rejects companion responses that contain forbidden device secret fields.
+
+## 8. Audio routing hygiene in Unity
+
+Never call Unity `AudioSettings.Reset()` and never mutate native iOS `AVAudioSession` or Android `AudioManager` directly while a LiveKit call is active. Unmodified upstream `livekit/client-sdk-unity` owns native WebRTC audio session routing and acoustic echo cancellation.
+
+## Troubleshooting
+
+| Error / symptom | Meaning and action |
+| --- | --- |
+| `sdk.forbidden_server_credential` | An `osp_*` server API key was passed into `OneSayControlClient` — return a short-lived user bearer token from `tokenProvider` instead |
+| `grant_missing` (403) or `room_closed` (409) | Admission was refused or the Room closed — obtain fresh authorization instead of retrying |
+| `pairing_code_invalid` (400) or `pairing_session_expired` (410) | The 6-character pairing code is malformed or expired — restart pairing on the hardware device |
+| `device_already_claimed` (409) | The device is already bound to another owner — unbind or revoke it first |
+| `OneSayTokenSource.FetchAsync` fails with `sdk.request_cancelled` after `ClearSecrets()` | Expected — allocate a fresh `OneSayTokenSource` and `LiveKit.Room` for each new call |
+
+## Next
+
+- [Unity MonoBehaviour starter sample](../Samples~/VoiceAgentStarter/VoiceAgentController.cs)
+- [SDK README](../README.md)
+- [Security guidance](../SECURITY.md)
+- [OneSay Developer Portal & API Reference](https://developers.onesay.com)
+- [OneSay Swift SDK](https://github.com/OneSay-AI/onesay-swift-sdk)
+- [OneSay Android SDK](https://github.com/OneSay-AI/onesay-android-sdk)

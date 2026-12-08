@@ -1,0 +1,25 @@
+{
+  "name": "OneSay.Sdk.LiveKit",
+  "rootNamespace": "OneSay.Sdk.Rtc",
+  "references": [
+    "OneSay.Sdk",
+    "LiveKit"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "ONESAY_LIVEKIT_UNITY"
+  ],
+  "versionDefines": [
+    {
+      "name": "io.livekit.livekit-sdk",
+      "expression": "0.0.1",
+      "define": "ONESAY_LIVEKIT_UNITY"
+    }
+  ],
+  "noEngineReferences": false
+}

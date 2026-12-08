@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <AssemblyName>OneSay.Sdk.Tests</AssemblyName>
+    <RootNamespace>OneSay.Sdk.Tests</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);OneSay.Sdk.LiveKitTests\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="OneSay.Sdk.LiveKitTests\**\*.cs" />
+    <ProjectReference Include="..\OneSay.Sdk.csproj" />
+    <ProjectReference Include="OneSay.Sdk.LiveKitTests\OneSay.Sdk.LiveKitTests.csproj" Aliases="LiveKitVerified" />
+    <Compile Include="..\..\Samples~\VoiceAgentStarter\VoiceAgentController.cs" Link="Samples\VoiceAgentController.cs" />
+  </ItemGroup>
+</Project>
