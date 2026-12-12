@@ -21,7 +21,7 @@ Add both upstream LiveKit and OneSay to your Unity project's `Packages/manifest.
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.1.0"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0"
   }
 }
 ```

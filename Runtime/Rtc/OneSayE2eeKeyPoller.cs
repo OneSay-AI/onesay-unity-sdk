@@ -447,13 +447,13 @@ namespace OneSay.Sdk.Rtc
             for (int i = 0; i < resource.Receivers.Count; i++)
             {
                 RTCMediaKeyReceiver receiver = resource.Receivers[i];
-                validatedReceivers.AddRange(ValidateEntries(receiver.Keys, receiver.PublisherIdentity));
+                validatedReceivers.AddRange(ValidateEntries(receiver.Keys ?? System.Array.Empty<RTCMediaKeyEntry>(), receiver.PublisherIdentity));
             }
 
             var validatedSender = new List<ValidatedKeyEntry>();
             if (resource.Sender is not null)
             {
-                validatedSender.AddRange(ValidateEntries(resource.Sender.Keys, resource.Sender.PublisherIdentity));
+                validatedSender.AddRange(ValidateEntries(resource.Sender.Keys ?? System.Array.Empty<RTCMediaKeyEntry>(), resource.Sender.PublisherIdentity));
                 validatedSender.Sort((l, r) => l.Epoch.CompareTo(r.Epoch));
             }
 

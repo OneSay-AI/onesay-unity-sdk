@@ -43,7 +43,7 @@
 
 ```text
 https://github.com/livekit/client-sdk-unity.git
-https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.1.0
+https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0
 ```
 
 或直接将依赖写入Unity项目的`Packages/manifest.json`：
@@ -52,7 +52,7 @@ https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.1.0
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.1.0"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0"
   }
 }
 ```

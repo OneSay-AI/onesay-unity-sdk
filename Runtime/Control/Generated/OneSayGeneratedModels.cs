@@ -1,4 +1,4 @@
-// Code generated from OneSay canonical specs (SHA-256: b490e97693f43980d10ce8b0c3d2f4725f34b5d8b5a480b7131ee0d18791e64f). DO NOT EDIT.
+// Code generated from OneSay canonical specs (SHA-256: 57138b3a1336bbc4923ae70efc426ac44cb43eb7efde3582257954776ff03efa). DO NOT EDIT.
 
 #nullable enable
 
@@ -15,6 +15,18 @@ namespace OneSay.Sdk.Control.Generated
         internal static IReadOnlyList<T> CopyReadOnlyList<T>(IReadOnlyList<T> items, string paramName)
         {
             if (items is null) throw new ArgumentNullException(paramName);
+            if (items.Count == 0) return Array.AsReadOnly(Array.Empty<T>());
+            var copy = new T[items.Count];
+            for (int i = 0; i < items.Count; i++)
+            {
+                copy[i] = items[i];
+            }
+            return Array.AsReadOnly(copy);
+        }
+
+        internal static IReadOnlyList<T>? CopyOptionalReadOnlyList<T>(IReadOnlyList<T>? items)
+        {
+            if (items is null) return null;
             if (items.Count == 0) return Array.AsReadOnly(Array.Empty<T>());
             var copy = new T[items.Count];
             for (int i = 0; i < items.Count; i++)
@@ -912,23 +924,54 @@ namespace OneSay.Sdk.Control.Generated
         public string Key { get; }
     }
 
+    /// <summary>Source schema: RTCMediaKeyGeneration</summary>
+    public sealed class RTCMediaKeyGeneration
+    {
+        [JsonConstructor]
+        public RTCMediaKeyGeneration(
+            long keyGeneration,
+            int keyIndex,
+            string key)
+        {
+            KeyGeneration = keyGeneration;
+            KeyIndex = keyIndex;
+            Key = key ?? throw new ArgumentNullException(nameof(key));
+        }
+
+        [JsonPropertyName("key_generation")]
+        public long KeyGeneration { get; }
+
+        [JsonPropertyName("key_index")]
+        public int KeyIndex { get; }
+
+        [JsonPropertyName("key")]
+        public string Key { get; }
+    }
+
     /// <summary>Source schema: RTCMediaKeySender</summary>
     public sealed class RTCMediaKeySender
     {
         [JsonConstructor]
         public RTCMediaKeySender(
             string publisherIdentity,
-            IReadOnlyList<RTCMediaKeyEntry> keys)
+            IReadOnlyList<RTCMediaKeyEntry>? keys = null,
+            RTCMediaKeyGeneration? currentKey = null)
         {
             PublisherIdentity = publisherIdentity ?? throw new ArgumentNullException(nameof(publisherIdentity));
-            Keys = OneSayModelCollections.CopyReadOnlyList<RTCMediaKeyEntry>(keys, nameof(keys));
+            Keys = OneSayModelCollections.CopyOptionalReadOnlyList<RTCMediaKeyEntry>(keys);
+            CurrentKey = currentKey;
         }
 
         [JsonPropertyName("publisher_identity")]
         public string PublisherIdentity { get; }
 
         [JsonPropertyName("keys")]
-        public IReadOnlyList<RTCMediaKeyEntry> Keys { get; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<RTCMediaKeyEntry>? Keys { get; }
+
+        [JsonPropertyName("current_key")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public RTCMediaKeyGeneration? CurrentKey { get; }
     }
 
     /// <summary>Source schema: RTCMediaKeyReceiver</summary>
@@ -936,23 +979,31 @@ namespace OneSay.Sdk.Control.Generated
     {
         [JsonConstructor]
         public RTCMediaKeyReceiver(
-            string publicationId,
             string publisherIdentity,
-            IReadOnlyList<RTCMediaKeyEntry> keys)
+            string? publicationId = null,
+            IReadOnlyList<RTCMediaKeyEntry>? keys = null,
+            RTCMediaKeyGeneration? currentKey = null)
         {
-            PublicationId = publicationId ?? throw new ArgumentNullException(nameof(publicationId));
             PublisherIdentity = publisherIdentity ?? throw new ArgumentNullException(nameof(publisherIdentity));
-            Keys = OneSayModelCollections.CopyReadOnlyList<RTCMediaKeyEntry>(keys, nameof(keys));
+            PublicationId = publicationId;
+            Keys = OneSayModelCollections.CopyOptionalReadOnlyList<RTCMediaKeyEntry>(keys);
+            CurrentKey = currentKey;
         }
 
         [JsonPropertyName("publication_id")]
-        public string PublicationId { get; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? PublicationId { get; }
 
         [JsonPropertyName("publisher_identity")]
         public string PublisherIdentity { get; }
 
         [JsonPropertyName("keys")]
-        public IReadOnlyList<RTCMediaKeyEntry> Keys { get; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyList<RTCMediaKeyEntry>? Keys { get; }
+
+        [JsonPropertyName("current_key")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public RTCMediaKeyGeneration? CurrentKey { get; }
     }
 
     /// <summary>Source schema: RTCMediaKeysResource</summary>
@@ -965,8 +1016,9 @@ namespace OneSay.Sdk.Control.Generated
             string mediaEncryption,
             string rootVersion,
             string issuedAt,
-            string expiresAt,
             IReadOnlyList<RTCMediaKeyReceiver> receivers,
+            string? keyModel = null,
+            string? expiresAt = null,
             RTCMediaKeySender? sender = null)
         {
             ConnectionId = connectionId ?? throw new ArgumentNullException(nameof(connectionId));
@@ -974,8 +1026,9 @@ namespace OneSay.Sdk.Control.Generated
             MediaEncryption = mediaEncryption ?? throw new ArgumentNullException(nameof(mediaEncryption));
             RootVersion = rootVersion ?? throw new ArgumentNullException(nameof(rootVersion));
             IssuedAt = issuedAt ?? throw new ArgumentNullException(nameof(issuedAt));
-            ExpiresAt = expiresAt ?? throw new ArgumentNullException(nameof(expiresAt));
             Receivers = OneSayModelCollections.CopyReadOnlyList<RTCMediaKeyReceiver>(receivers, nameof(receivers));
+            KeyModel = keyModel;
+            ExpiresAt = expiresAt;
             Sender = sender;
         }
 
@@ -988,6 +1041,10 @@ namespace OneSay.Sdk.Control.Generated
         [JsonPropertyName("media_encryption")]
         public string MediaEncryption { get; }
 
+        [JsonPropertyName("key_model")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? KeyModel { get; }
+
         [JsonPropertyName("root_version")]
         public string RootVersion { get; }
 
@@ -995,7 +1052,8 @@ namespace OneSay.Sdk.Control.Generated
         public string IssuedAt { get; }
 
         [JsonPropertyName("expires_at")]
-        public string ExpiresAt { get; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ExpiresAt { get; }
 
         [JsonPropertyName("sender")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

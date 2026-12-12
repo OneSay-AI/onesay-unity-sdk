@@ -2,6 +2,14 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.2.0（预览版）
+
+### 变更
+
+- **设备模式默认使用Agent预设`call`**。`OneSayTokenSource.DefaultDeviceAgentProfile`现为`call`，即所在环境的实时AI Agent，也是OneSay提供的唯一Agent预设。之前的默认值`voice.realtime.v1`不是Agent预设，所以这类通话不会有Agent加入。对于其他预设，服务会在创建任何内容之前拒绝，返回404 `resource_not_found`（`details.resource`为`agent_profile`）。
+- **生成的OpenAPI契约与模型更新至接口协议5–8**。重新生成`OneSayGeneratedSpec.cs`与`OneSayGeneratedModels.cs`，包含已提供服务的接口协议`{ 5, 6, 7, 8 }`、`getRTCMediaKeys`协议声明支持、已发布的Agent预设错误码与授权，以及基于代次的`RtcMediaKeysResource`（`KeyModel`、`CurrentKey`、可空`Keys`与`ExpiresAt`）DTO更新。
+- **E2EE密钥轮询器空安全处理与`0.2.0` UPM清单版本标记**。`OneSayE2eeKeyPoller`现可安全处理基于代次的`RtcMediaKeysResource`响应中的可空`Keys`集合，导出的UPM `package.json`已标记`"version": "0.2.0"`。
+
 ## 0.1.0（预览版）
 
 OneSay Unity SDK（UPM包`com.onesay.sdk`，`.NET 8` / C# 9.0）首个预览版本。0.x期间API可能调整。

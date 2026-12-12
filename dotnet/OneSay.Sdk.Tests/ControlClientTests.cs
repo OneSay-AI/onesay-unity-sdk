@@ -106,12 +106,12 @@ namespace OneSay.Sdk.Tests
                     transport: stub));
             }
 
-            OneSayContractProtocol servedV6 = OneSayContractProtocol.Current;
-            TestAssert.True(servedV6.Served);
+            OneSayContractProtocol servedCurrent = OneSayContractProtocol.Current;
+            TestAssert.True(servedCurrent.Served);
 
             using (var client = new OneSayControlClient(
                 bearerToken: "short_lived_user_token_abc",
-                contractProtocol: servedV6,
+                contractProtocol: servedCurrent,
                 transport: stub))
             {
                 // 1. AdmitsRegistryDigest == true && !IsDevicePrincipal -> sends OneSay-Registry-Digest + Delegation + Idempotency-Key.
@@ -122,7 +122,7 @@ namespace OneSay.Sdk.Tests
 
                 OneSayHttpRequest createReq = stub.CapturedRequests[0];
                 TestAssert.Equal("Bearer short_lived_user_token_abc", createReq.Headers["Authorization"]);
-                TestAssert.Equal(servedV6.Digest, createReq.Headers[OneSaySpecMetadata.RegistryDigestHeader]);
+                TestAssert.Equal(servedCurrent.Digest, createReq.Headers[OneSaySpecMetadata.RegistryDigestHeader]);
                 TestAssert.Equal("onesay-test-key-0001", createReq.Headers[OneSaySpecMetadata.IdempotencyKeyHeader]);
                 TestAssert.Equal("dlg_demo_1", createReq.Headers[OneSaySpecMetadata.DelegationIdHeader]);
 
@@ -133,7 +133,7 @@ namespace OneSay.Sdk.Tests
                     () => client.ExecuteRawAsync(
                         OneSayOperationId.GetRtcConnection,
                         pathParams: new Dictionary<string, string> { ["connection_id"] = "conn_demo_1" },
-                        registryDigest: servedV6.Digest)).ConfigureAwait(false);
+                        registryDigest: servedCurrent.Digest)).ConfigureAwait(false);
 
                 // 3. Device-principal op -> MUST NOT send OneSay-Registry-Digest; explicit override rejected.
                 await client.GetDeviceAgentCallAsync("dev_demo_1").ConfigureAwait(false);
@@ -142,7 +142,7 @@ namespace OneSay.Sdk.Tests
                     () => client.ExecuteRawAsync(
                         OneSayOperationId.GetDeviceAgentCall,
                         pathParams: new Dictionary<string, string> { ["device_id"] = "dev_demo_1" },
-                        registryDigest: servedV6.Digest)).ConfigureAwait(false);
+                        registryDigest: servedCurrent.Digest)).ConfigureAwait(false);
 
                 // 4. Explicit unserved V7 digest rejected per-call.
                 if (unservedV7 is not null && !unservedV7.Served)
@@ -153,9 +153,18 @@ namespace OneSay.Sdk.Tests
                             registryDigest: unservedV7.Digest)).ConfigureAwait(false);
                 }
 
-                // 5. Unserved protocol operation (ListMyDevices has minimumProtocol 7, unserved) must NOT auto-attach digest.
+                // 5. ListMyDevices has minimumProtocol 7. While protocol 7 is unserved it must NOT auto-attach the digest; once it
+                //    is served it carries the client's declared digest, as every served operation that admits the declaration does.
                 await client.ListMyDevicesAsync().ConfigureAwait(false);
-                TestAssert.False(stub.CapturedRequests[3].Headers.ContainsKey(OneSaySpecMetadata.RegistryDigestHeader));
+                OneSayContractProtocol? pairingProtocol = OneSayContractProtocol.FromVersion(7);
+                if (pairingProtocol is not null && pairingProtocol.Served)
+                {
+                    TestAssert.Equal(servedCurrent.Digest, stub.CapturedRequests[3].Headers[OneSaySpecMetadata.RegistryDigestHeader]);
+                }
+                else
+                {
+                    TestAssert.False(stub.CapturedRequests[3].Headers.ContainsKey(OneSaySpecMetadata.RegistryDigestHeader));
+                }
             }
         }
 

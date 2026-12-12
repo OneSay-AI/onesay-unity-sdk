@@ -1,4 +1,4 @@
-// Code generated from OneSay canonical specs (SHA-256: b490e97693f43980d10ce8b0c3d2f4725f34b5d8b5a480b7131ee0d18791e64f). DO NOT EDIT.
+// Code generated from OneSay canonical specs (SHA-256: 57138b3a1336bbc4923ae70efc426ac44cb43eb7efde3582257954776ff03efa). DO NOT EDIT.
 
 #nullable enable
 
@@ -12,18 +12,18 @@ namespace OneSay.Sdk.Control.Generated
     /// <summary>Canonical OneSay Control API metadata generated from OpenAPI 3.1 and error specs.</summary>
     public static class OneSaySpecMetadata
     {
-        public const string SpecSha256 = "b490e97693f43980d10ce8b0c3d2f4725f34b5d8b5a480b7131ee0d18791e64f";
+        public const string SpecSha256 = "57138b3a1336bbc4923ae70efc426ac44cb43eb7efde3582257954776ff03efa";
         public const string DefaultProductionBaseUrl = "https://api.onesay.com";
-        public const int CurrentContractProtocol = 6;
+        public const int CurrentContractProtocol = 8;
         public const int SdkContractProtocol = 5;
         public const int OperationCount = 193;
-        public const int ErrorCodeCount = 99;
+        public const int ErrorCodeCount = 104;
         public const string RegistryDigestHeader = "OneSay-Registry-Digest";
         public const string IdempotencyKeyHeader = "Idempotency-Key";
         public const string DelegationIdHeader = "OneSay-Delegation-Id";
         public const string RequestIdHeader = "X-OneSay-Request-ID";
 
-        public static IReadOnlyList<int> ServedContractProtocols { get; } = Array.AsReadOnly(new[] { 5, 6 });
+        public static IReadOnlyList<int> ServedContractProtocols { get; } = Array.AsReadOnly(new[] { 5, 6, 7, 8 });
         public static IReadOnlyList<string> ForbiddenClientCredentialPrefixes { get; } = Array.AsReadOnly(new[] { "osp_" });
     }
 
@@ -268,6 +268,8 @@ namespace OneSay.Sdk.Control.Generated
                 [4] = new OneSayContractProtocol(4, "7b6208391d017afd946df1f141590365c6c8f66d178eefdda04bf5f0ea257f72", false),
                 [5] = new OneSayContractProtocol(5, "b442540b23c2af9877d21bd0a993e9be041fc7970c6f92ea9703a0402a15fbd7", true),
                 [6] = new OneSayContractProtocol(6, "a4c96fea09f5a2f0b9dd7587208f2d85a7c51db65a6b53a283a3960d8460c24b", true),
+                [7] = new OneSayContractProtocol(7, "24a36dbdc049996010ac0bfe5a209967d9f23dc7f7915a7f979363eb9f1fedd5", true),
+                [8] = new OneSayContractProtocol(8, "4f49b0e27f0fd7c3e158ea8b64a6b3225de862aed4745483342ffbc789b60227", true),
             });
 
         public static OneSayContractProtocol Current => All[OneSaySpecMetadata.CurrentContractProtocol];
@@ -300,6 +302,9 @@ namespace OneSay.Sdk.Control.Generated
         AgentControlUnsupported,
         AgentExecutionNotActive,
         AgentOutputDisabled,
+        AgentProfileBindingRequiresRepublish,
+        AgentProfileInvalid,
+        AgentProfileVersionStale,
         AgentVerbatimSpeechUnsupported,
         AppSessionClosed,
         AppSessionExpired,
@@ -321,6 +326,7 @@ namespace OneSay.Sdk.Control.Generated
         CapabilityNotEnabled,
         CapabilityRegistryMismatch,
         CapabilityRevisionConflict,
+        CapacityBusy,
         CatalogDraftStale,
         ClientAudioCaptureFailed,
         ClientBufferOverflow,
@@ -394,6 +400,7 @@ namespace OneSay.Sdk.Control.Generated
         TokenExpired,
         TokenInvalid,
         UsagePipelineUnavailable,
+        VisitorBusy,
     }
 
     /// <summary>Immutable metadata for a canonical OneSay error code.</summary>
@@ -426,6 +433,9 @@ namespace OneSay.Sdk.Control.Generated
                 [OneSayErrorCode.AgentControlUnsupported] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentControlUnsupported, "agent_control_unsupported", "resource", 409, false),
                 [OneSayErrorCode.AgentExecutionNotActive] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentExecutionNotActive, "agent_execution_not_active", "resource", 409, false),
                 [OneSayErrorCode.AgentOutputDisabled] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentOutputDisabled, "agent_output_disabled", "resource", 409, false),
+                [OneSayErrorCode.AgentProfileBindingRequiresRepublish] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentProfileBindingRequiresRepublish, "agent_profile_binding_requires_republish", "resource", 409, false),
+                [OneSayErrorCode.AgentProfileInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentProfileInvalid, "agent_profile_invalid", "validation", 422, false),
+                [OneSayErrorCode.AgentProfileVersionStale] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentProfileVersionStale, "agent_profile_version_stale", "resource", 409, false),
                 [OneSayErrorCode.AgentVerbatimSpeechUnsupported] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentVerbatimSpeechUnsupported, "agent_verbatim_speech_unsupported", "resource", 409, false),
                 [OneSayErrorCode.AppSessionClosed] = new OneSayErrorCodeMetadata(OneSayErrorCode.AppSessionClosed, "app_session_closed", "resource", 409, false),
                 [OneSayErrorCode.AppSessionExpired] = new OneSayErrorCodeMetadata(OneSayErrorCode.AppSessionExpired, "app_session_expired", "resource", 410, false),
@@ -447,6 +457,7 @@ namespace OneSay.Sdk.Control.Generated
                 [OneSayErrorCode.CapabilityNotEnabled] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapabilityNotEnabled, "capability_not_enabled", "resource", 403, false),
                 [OneSayErrorCode.CapabilityRegistryMismatch] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapabilityRegistryMismatch, "capability_registry_mismatch", "protocol", 409, false),
                 [OneSayErrorCode.CapabilityRevisionConflict] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapabilityRevisionConflict, "capability_revision_conflict", "resource", 409, false),
+                [OneSayErrorCode.CapacityBusy] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapacityBusy, "capacity_busy", "quota_rate", 429, true),
                 [OneSayErrorCode.CatalogDraftStale] = new OneSayErrorCodeMetadata(OneSayErrorCode.CatalogDraftStale, "catalog_draft_stale", "resource", 409, false),
                 [OneSayErrorCode.ClientAudioCaptureFailed] = new OneSayErrorCodeMetadata(OneSayErrorCode.ClientAudioCaptureFailed, "client_audio_capture_failed", "client_esp32", null, true),
                 [OneSayErrorCode.ClientBufferOverflow] = new OneSayErrorCodeMetadata(OneSayErrorCode.ClientBufferOverflow, "client_buffer_overflow", "client_esp32", null, false),
@@ -520,6 +531,7 @@ namespace OneSay.Sdk.Control.Generated
                 [OneSayErrorCode.TokenExpired] = new OneSayErrorCodeMetadata(OneSayErrorCode.TokenExpired, "token_expired", "authentication", 401, false),
                 [OneSayErrorCode.TokenInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.TokenInvalid, "token_invalid", "authentication", 401, false),
                 [OneSayErrorCode.UsagePipelineUnavailable] = new OneSayErrorCodeMetadata(OneSayErrorCode.UsagePipelineUnavailable, "usage_pipeline_unavailable", "quota_rate", 503, true),
+                [OneSayErrorCode.VisitorBusy] = new OneSayErrorCodeMetadata(OneSayErrorCode.VisitorBusy, "visitor_busy", "quota_rate", 429, false),
             });
 
         public static IReadOnlyDictionary<string, OneSayErrorCode> ByWireCode { get; } = BuildByWireCode();
@@ -2117,7 +2129,7 @@ namespace OneSay.Sdk.Control.Generated
                 OneSayAuthMode.Bearer,
                 OneSayIdempotencyMode.None,
                 1,
-                false,
+                true,
                 false,
                 false,
                 new[] { "connection_id" },

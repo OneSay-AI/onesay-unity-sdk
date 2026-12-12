@@ -92,7 +92,9 @@ namespace OneSay.Sdk.Rtc
     {
         public const int MaxRoomPreparationAttempts = 20;
         public const int MaxRoomPreparationRetryDelayMs = 5000;
-        public const string DefaultDeviceAgentProfile = "voice.realtime.v1";
+        /// <summary>The default agent profile for Mode C device-initiated calls: <c>call</c>, the Environment's realtime Agent,
+        /// the one profile OneSay offers. The service refuses any other profile with <c>resource_not_found</c>.</summary>
+        public const string DefaultDeviceAgentProfile = "call";
 
         private const int GuestSecretLength = 43;
         private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, true);

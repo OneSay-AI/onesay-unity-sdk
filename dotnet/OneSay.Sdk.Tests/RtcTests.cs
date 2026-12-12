@@ -406,16 +406,21 @@ namespace OneSay.Sdk.Tests
                         expiresAt: "2026-12-08T12:15:00Z",
                         receivers: new[]
                         {
-                            new RTCMediaKeyReceiver("pub_remote", "agent_1", new[]
-                            {
-                                new RTCMediaKeyEntry(4, 4, "2026-12-08T11:55:00Z", "2026-12-08T12:15:00Z", keyRecv),
-                            }),
+                            new RTCMediaKeyReceiver(
+                                publisherIdentity: "agent_1",
+                                publicationId: "pub_remote",
+                                keys: new[]
+                                {
+                                    new RTCMediaKeyEntry(4, 4, "2026-12-08T11:55:00Z", "2026-12-08T12:15:00Z", keyRecv),
+                                }),
                         },
-                        sender: new RTCMediaKeySender("local_1", new[]
-                        {
-                            new RTCMediaKeyEntry(1, 1, "2026-12-08T11:55:00Z", "2026-12-08T12:05:00Z", keyActive),
-                            new RTCMediaKeyEntry(2, 2, "2026-12-08T12:05:00Z", "2026-12-08T12:15:00Z", keyFuture),
-                        })));
+                        sender: new RTCMediaKeySender(
+                            publisherIdentity: "local_1",
+                            keys: new[]
+                            {
+                                new RTCMediaKeyEntry(1, 1, "2026-12-08T11:55:00Z", "2026-12-08T12:05:00Z", keyActive),
+                                new RTCMediaKeyEntry(2, 2, "2026-12-08T12:05:00Z", "2026-12-08T12:15:00Z", keyFuture),
+                            })));
                 },
                 sink: sink,
                 onError: e => errors.Add(e),
