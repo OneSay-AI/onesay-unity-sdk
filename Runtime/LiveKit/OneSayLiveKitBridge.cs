@@ -82,6 +82,10 @@ namespace OneSay.Sdk.Rtc
         /// credentials and returns the exact same <see cref="LiveKit.Room"/> instance verbatim.
         /// Preserves the caller's synchronization context (Unity main thread) across the pre-join fetch
         /// and awaits upstream <see cref="ConnectInstruction"/> natively.
+        /// An end-to-end encrypted join (<c>options.E2EE</c> set, or a token source whose
+        /// <c>MediaEncryption</c> is any non-empty value other than <c>"none"</c>) is refused with a
+        /// non-retryable <c>sdk.rtc_encryption</c> error before anything is admitted, fetched or
+        /// connected while <see cref="OneSayLiveKitE2ee.IsSupported"/> is false.
         /// </summary>
         public static async Task<Room> ConnectAsync(
             Room room,
@@ -98,6 +102,12 @@ namespace OneSay.Sdk.Rtc
             if (tokenSource is null)
             {
                 throw new ArgumentNullException(nameof(tokenSource));
+            }
+            if (options?.E2EE is not null
+                || (!string.IsNullOrEmpty(tokenSource.MediaEncryption)
+                    && !string.Equals(tokenSource.MediaEncryption, "none", StringComparison.Ordinal)))
+            {
+                OneSayLiveKitE2ee.EnsureSupported();
             }
 
             // Preserve Unity main-thread SynchronizationContext so Room.Connect runs on the main thread.

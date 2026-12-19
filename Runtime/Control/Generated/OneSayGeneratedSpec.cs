@@ -1,4 +1,4 @@
-// Code generated from OneSay canonical specs (SHA-256: 57138b3a1336bbc4923ae70efc426ac44cb43eb7efde3582257954776ff03efa). DO NOT EDIT.
+// Code generated from OneSay canonical specs (SHA-256: 9c61a10f7e416f55ba531180885985e4fa12a9cb907fe8fcde82a05b6931a778). DO NOT EDIT.
 
 #nullable enable
 
@@ -12,12 +12,12 @@ namespace OneSay.Sdk.Control.Generated
     /// <summary>Canonical OneSay Control API metadata generated from OpenAPI 3.1 and error specs.</summary>
     public static class OneSaySpecMetadata
     {
-        public const string SpecSha256 = "57138b3a1336bbc4923ae70efc426ac44cb43eb7efde3582257954776ff03efa";
+        public const string SpecSha256 = "9c61a10f7e416f55ba531180885985e4fa12a9cb907fe8fcde82a05b6931a778";
         public const string DefaultProductionBaseUrl = "https://api.onesay.com";
         public const int CurrentContractProtocol = 8;
         public const int SdkContractProtocol = 5;
         public const int OperationCount = 193;
-        public const int ErrorCodeCount = 104;
+        public const int ErrorCodeCount = 112;
         public const string RegistryDigestHeader = "OneSay-Registry-Digest";
         public const string IdempotencyKeyHeader = "Idempotency-Key";
         public const string DelegationIdHeader = "OneSay-Delegation-Id";
@@ -297,6 +297,7 @@ namespace OneSay.Sdk.Control.Generated
     /// <summary>Canonical OneSay error codes.</summary>
     public enum OneSayErrorCode
     {
+        AclListFull,
         AgentBusy,
         AgentControlTimeout,
         AgentControlUnsupported,
@@ -327,6 +328,7 @@ namespace OneSay.Sdk.Control.Generated
         CapabilityRegistryMismatch,
         CapabilityRevisionConflict,
         CapacityBusy,
+        CapacityExceeded,
         CatalogDraftStale,
         ClientAudioCaptureFailed,
         ClientBufferOverflow,
@@ -356,8 +358,12 @@ namespace OneSay.Sdk.Control.Generated
         GrantMissing,
         HeartbeatTimeout,
         IdempotencyConflict,
+        MemoryBackendUnavailable,
+        MemoryConfigInvalid,
+        MemoryConfigUnsupported,
         MessageIdConflict,
         MessageInvalid,
+        NoActiveTurn,
         NoSpeech,
         OauthClientNotAllowed,
         OauthResourceInvalid,
@@ -384,6 +390,7 @@ namespace OneSay.Sdk.Control.Generated
         ResourceStateInvalid,
         ResumeStateExpired,
         RoomClosed,
+        SandboxNotConfigured,
         SequenceGap,
         ServiceUnavailable,
         SignalNotFound,
@@ -399,6 +406,7 @@ namespace OneSay.Sdk.Control.Generated
         TokenAudienceInvalid,
         TokenExpired,
         TokenInvalid,
+        UnsupportedContent,
         UsagePipelineUnavailable,
         VisitorBusy,
     }
@@ -428,6 +436,7 @@ namespace OneSay.Sdk.Control.Generated
         public static IReadOnlyDictionary<OneSayErrorCode, OneSayErrorCodeMetadata> All { get; } =
             new ReadOnlyDictionary<OneSayErrorCode, OneSayErrorCodeMetadata>(new Dictionary<OneSayErrorCode, OneSayErrorCodeMetadata>
             {
+                [OneSayErrorCode.AclListFull] = new OneSayErrorCodeMetadata(OneSayErrorCode.AclListFull, "acl_list_full", "resource", 409, false),
                 [OneSayErrorCode.AgentBusy] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentBusy, "agent_busy", "resource", 409, true),
                 [OneSayErrorCode.AgentControlTimeout] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentControlTimeout, "agent_control_timeout", "task_provider", 504, true),
                 [OneSayErrorCode.AgentControlUnsupported] = new OneSayErrorCodeMetadata(OneSayErrorCode.AgentControlUnsupported, "agent_control_unsupported", "resource", 409, false),
@@ -458,6 +467,7 @@ namespace OneSay.Sdk.Control.Generated
                 [OneSayErrorCode.CapabilityRegistryMismatch] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapabilityRegistryMismatch, "capability_registry_mismatch", "protocol", 409, false),
                 [OneSayErrorCode.CapabilityRevisionConflict] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapabilityRevisionConflict, "capability_revision_conflict", "resource", 409, false),
                 [OneSayErrorCode.CapacityBusy] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapacityBusy, "capacity_busy", "quota_rate", 429, true),
+                [OneSayErrorCode.CapacityExceeded] = new OneSayErrorCodeMetadata(OneSayErrorCode.CapacityExceeded, "capacity_exceeded", "resource", 409, false),
                 [OneSayErrorCode.CatalogDraftStale] = new OneSayErrorCodeMetadata(OneSayErrorCode.CatalogDraftStale, "catalog_draft_stale", "resource", 409, false),
                 [OneSayErrorCode.ClientAudioCaptureFailed] = new OneSayErrorCodeMetadata(OneSayErrorCode.ClientAudioCaptureFailed, "client_audio_capture_failed", "client_esp32", null, true),
                 [OneSayErrorCode.ClientBufferOverflow] = new OneSayErrorCodeMetadata(OneSayErrorCode.ClientBufferOverflow, "client_buffer_overflow", "client_esp32", null, false),
@@ -487,8 +497,12 @@ namespace OneSay.Sdk.Control.Generated
                 [OneSayErrorCode.GrantMissing] = new OneSayErrorCodeMetadata(OneSayErrorCode.GrantMissing, "grant_missing", "authorization", 403, false),
                 [OneSayErrorCode.HeartbeatTimeout] = new OneSayErrorCodeMetadata(OneSayErrorCode.HeartbeatTimeout, "heartbeat_timeout", "protocol", 408, true),
                 [OneSayErrorCode.IdempotencyConflict] = new OneSayErrorCodeMetadata(OneSayErrorCode.IdempotencyConflict, "idempotency_conflict", "request", 409, false),
+                [OneSayErrorCode.MemoryBackendUnavailable] = new OneSayErrorCodeMetadata(OneSayErrorCode.MemoryBackendUnavailable, "memory_backend_unavailable", "validation", 422, false),
+                [OneSayErrorCode.MemoryConfigInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.MemoryConfigInvalid, "memory_config_invalid", "validation", 422, false),
+                [OneSayErrorCode.MemoryConfigUnsupported] = new OneSayErrorCodeMetadata(OneSayErrorCode.MemoryConfigUnsupported, "memory_config_unsupported", "validation", 422, false),
                 [OneSayErrorCode.MessageIdConflict] = new OneSayErrorCodeMetadata(OneSayErrorCode.MessageIdConflict, "message_id_conflict", "protocol", 409, false),
                 [OneSayErrorCode.MessageInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.MessageInvalid, "message_invalid", "protocol", 400, false),
+                [OneSayErrorCode.NoActiveTurn] = new OneSayErrorCodeMetadata(OneSayErrorCode.NoActiveTurn, "no_active_turn", "resource", 409, false),
                 [OneSayErrorCode.NoSpeech] = new OneSayErrorCodeMetadata(OneSayErrorCode.NoSpeech, "no_speech", "task_provider", 422, false),
                 [OneSayErrorCode.OauthClientNotAllowed] = new OneSayErrorCodeMetadata(OneSayErrorCode.OauthClientNotAllowed, "oauth_client_not_allowed", "agent", 403, false),
                 [OneSayErrorCode.OauthResourceInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.OauthResourceInvalid, "oauth_resource_invalid", "agent", 401, false),
@@ -515,6 +529,7 @@ namespace OneSay.Sdk.Control.Generated
                 [OneSayErrorCode.ResourceStateInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.ResourceStateInvalid, "resource_state_invalid", "resource", 409, false),
                 [OneSayErrorCode.ResumeStateExpired] = new OneSayErrorCodeMetadata(OneSayErrorCode.ResumeStateExpired, "resume_state_expired", "protocol", 410, false),
                 [OneSayErrorCode.RoomClosed] = new OneSayErrorCodeMetadata(OneSayErrorCode.RoomClosed, "room_closed", "resource", 409, false),
+                [OneSayErrorCode.SandboxNotConfigured] = new OneSayErrorCodeMetadata(OneSayErrorCode.SandboxNotConfigured, "sandbox_not_configured", "resource", 503, false),
                 [OneSayErrorCode.SequenceGap] = new OneSayErrorCodeMetadata(OneSayErrorCode.SequenceGap, "sequence_gap", "protocol", 409, true),
                 [OneSayErrorCode.ServiceUnavailable] = new OneSayErrorCodeMetadata(OneSayErrorCode.ServiceUnavailable, "service_unavailable", "resource", 503, true),
                 [OneSayErrorCode.SignalNotFound] = new OneSayErrorCodeMetadata(OneSayErrorCode.SignalNotFound, "signal_not_found", "resource", 404, false),
@@ -530,6 +545,7 @@ namespace OneSay.Sdk.Control.Generated
                 [OneSayErrorCode.TokenAudienceInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.TokenAudienceInvalid, "token_audience_invalid", "authentication", 401, false),
                 [OneSayErrorCode.TokenExpired] = new OneSayErrorCodeMetadata(OneSayErrorCode.TokenExpired, "token_expired", "authentication", 401, false),
                 [OneSayErrorCode.TokenInvalid] = new OneSayErrorCodeMetadata(OneSayErrorCode.TokenInvalid, "token_invalid", "authentication", 401, false),
+                [OneSayErrorCode.UnsupportedContent] = new OneSayErrorCodeMetadata(OneSayErrorCode.UnsupportedContent, "unsupported_content", "request", 409, false),
                 [OneSayErrorCode.UsagePipelineUnavailable] = new OneSayErrorCodeMetadata(OneSayErrorCode.UsagePipelineUnavailable, "usage_pipeline_unavailable", "quota_rate", 503, true),
                 [OneSayErrorCode.VisitorBusy] = new OneSayErrorCodeMetadata(OneSayErrorCode.VisitorBusy, "visitor_busy", "quota_rate", 429, false),
             });
@@ -958,7 +974,7 @@ namespace OneSay.Sdk.Control.Generated
                 true,
                 Array.Empty<string>(),
                 Array.Empty<string>(),
-                "Claim a pending hardware device pairing session"),
+                "Claim a pending device pairing session"),
             new OneSayOperationSpec(
                 OneSayOperationId.ClearAgentDefinitionBrainSecret,
                 "clearAgentDefinitionBrainSecret",
@@ -1196,7 +1212,7 @@ namespace OneSay.Sdk.Control.Generated
                 true,
                 Array.Empty<string>(),
                 Array.Empty<string>(),
-                "Start a hardware device pairing session"),
+                "Start a device pairing session"),
             new OneSayOperationSpec(
                 OneSayOperationId.CreateDeviceProvisioningSession,
                 "createDeviceProvisioningSession",
@@ -2511,7 +2527,7 @@ namespace OneSay.Sdk.Control.Generated
                 false,
                 false,
                 Array.Empty<string>(),
-                new[] { "cursor", "environment_id", "limit", "project_id" },
+                new[] { "agent_definition_id", "application_id", "cursor", "environment_id", "limit", "project_id", "scope_kind" },
                 "List the caller's integration connections"),
             new OneSayOperationSpec(
                 OneSayOperationId.ListMerchantOrders,
@@ -2806,7 +2822,7 @@ namespace OneSay.Sdk.Control.Generated
                 true,
                 Array.Empty<string>(),
                 Array.Empty<string>(),
-                "Poll a hardware device pairing session for one-shot credentials"),
+                "Poll a device pairing session for one-shot credentials"),
             new OneSayOperationSpec(
                 OneSayOperationId.PublishCatalog,
                 "publishCatalog",

@@ -2,7 +2,7 @@
 
 [English](QUICKSTART.md) | [简体中文](QUICKSTART.zh-CN.md)
 
-在Unity 2022.3 LTS+场景或`.NET 8`应用中通过未修改的上游`LiveKit.Room`（`io.livekit.livekit-sdk`）接入OneSay AI Agent语音通话，观察并更新访客内容同意，按需接入E2EE媒体密钥轮询，查询通话结束原因，以及通过RFC 8628二维码配对OneSay OS硬件设备。
+在Unity 2022.3 LTS+场景或`.NET 8`应用中通过未修改的上游`LiveKit.Room`（`io.livekit.livekit-sdk`）接入OneSay AI Agent语音通话，观察并更新访客内容同意，按需接入E2EE媒体密钥，查询通话结束原因，以及通过RFC 8628二维码配对OneSay OS硬件设备。
 
 ## 准备工作
 
@@ -21,7 +21,7 @@
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1"
   }
 }
 ```
@@ -108,7 +108,7 @@ OneSayCallEndInfo? endInfo = await OneSayCallDiagnosis.FetchCallEndReasonAsync(
 
 `OneSayTokenSource`会自动使用受255字节OpenAPI上限保护的`<key>:ready-<n>`幂等键重试HTTP `202 Accepted`房间准备响应。
 
-## 6. 设备发起通话与可选E2EE密钥轮询
+## 6. 设备发起通话与可选E2EE媒体密钥
 
 用于OneSay OS设备主体（`POST /v1/devices/{device_id}/agent-calls`，自动不发送`OneSay-Registry-Digest`）：
 
@@ -126,7 +126,54 @@ OneSayCallEndInfo? diagnosis = await OneSayCallDiagnosis.FetchCallEndReasonAsync
     tokenSource: deviceTokenSource);
 ```
 
-当已认证房间启用`mediaEncryption: "e2ee"`时，可将`OneSayE2eeKeyPoller.FromControl(...)`连接到你的`IOneSayMediaKeySink`实现。它每15秒轮询`GET /v1/rtc/connections/{id}/media-keys`，先安装接收方密钥与未来发送方epoch再激活当前发送方epoch，内置纯BCL RFC 5869 HKDF-SHA256派生（`OneSayE2eeKeyPoller.DeriveHkdfSha256`），并在瞬态HTTP/429错误时保留当前已安装密钥而不断线。
+LiveKit Unity目前还不支持端到端媒体加密：已发布的`io.livekit.livekit-sdk`版本（2.1.1、2.2.0）都无法按参与者安装密钥。因此E2EE加入会在准入和连接之前被拒绝，抛出不可重试的`sdk.rtc_encryption`错误：
+
+- 设置了`RoomOptions.E2EE`，或令牌来源请求`mediaEncryption: "e2ee"`（`OneSayTokenSource.MediaEncryption`）时，`OneSayLiveKitBridge.ConnectAsync`在发出准入请求之前就拒绝，不会调用`Room.Connect`。
+- `OneSayLiveKitE2ee.EnsureSupported()`抛出同样的错误（检查结果见`OneSayLiveKitE2ee.IsSupported`）。不经过`OneSayLiveKitBridge.ConnectAsync`、自行调用`room.Connect`时，请先调用它。
+- `OneSayLiveKitMediaKeySink`同样直接拒绝、不调用上游，因此任何房间的`RefreshAsync`都会直接失败。
+- `io.livekit.livekit-sdk` 2.1.1和2.2.0也无法选择密钥派生函数：它们的`KeyProviderOptions`没有这个选项，`E2EEOptions`向原生层发送空选项，原生层于是用PBKDF2派生帧密钥。其他OneSay SDK用HKDF派生帧密钥，因此Unity客户端既无法解密它们的媒体，它们也无法解密Unity客户端的媒体。在上游Unity版本能够选择HKDF之前，E2EE保持拒绝。
+
+```csharp
+try
+{
+    await OneSayLiveKitBridge.ConnectAsync(room, tokenSource, new RoomOptions { E2EE = new E2EEOptions() });
+}
+catch (OneSayException error) when (error.ErrorType == "sdk.rtc_encryption")
+{
+    // Refused before admission: join without e2ee instead. A call never continues without its keys.
+    Debug.LogWarning(error.Message);
+}
+```
+
+只有OneSay验证过能安装密钥的LiveKit Unity版本才会打开这道检查。届时在发布麦克风之前，由`OneSayMediaKeyController`把该连接的媒体密钥交给上游LiveKit：
+
+```csharp
+OneSayAdmissionSnapshot admission = tokenSource.LastAdmission!;
+var keys = OneSayMediaKeyController.FromControl(
+    control,
+    admission.ConnectionId!,
+    admission.RoomId!,
+    admission.ConnectionGeneration!.Value,
+    new OneSayLiveKitMediaKeySink(room),
+    localIdentity: () => room.LocalParticipant?.Identity,
+    failed: error => Debug.LogWarning($"E2EE media keys: {error.ErrorType}"));
+var keyBridge = OneSayLiveKitMediaKeyBridge.Attach(room, keys);
+try
+{
+    await keys.RefreshAsync();
+}
+catch (OneSayException)
+{
+    // 没有密钥就不能继续通话。
+    keyBridge.Dispose();
+    room.Disconnect();
+    throw;
+}
+```
+
+- `RefreshAsync`读取一次`GET /v1/rtc/connections/{id}/media-keys`，通过`Room.E2EEManager.KeyProvider.SetKey`先安装全部接收方密钥，最后安装本地发送方密钥，再用`FrameCryptor.SetKeyIndex`激活发送方的密钥索引。响应无效时抛出`sdk.rtc_encryption`，且不安装任何密钥。
+- `OneSayLiveKitMediaKeyBridge`监听房间自身的事件。收到主题为`onesay.e2ee.rotate`、可靠传输且没有发送方参与者的数据包（只有服务端会这样发送）时重新读取密钥；房间重连时也重新读取。出现加密失败（`E2EeStateChanged`）或尚无密钥的发布者轨道时触发自愈读取；连续五次自愈读取都没有安装新密钥后停止。之后发布的本地轨道会应用当前的发送方密钥索引。`Disconnected`时释放控制器。
+- 不做轮询，也不读取本地时钟。后台读取失败后按1、2、4、8、16秒的一次性延迟重试；仍然失败或错误不可重试时，只调用一次`failed`。已安装的密钥保留，房间不会被断开。
 
 ## 7. 硬件伴侣二维码配对（RFC 8628）
 
@@ -164,6 +211,7 @@ OneSayResponse<IReadOnlyList<MyDeviceSummary>> devices =
 | `pairing_code_invalid`（400）或`pairing_session_expired`（410） | 6位配对码格式无效或已过期——请在硬件设备上重新发起配对 |
 | `device_already_claimed`（409） | 设备已绑定其他所有者——需先解除绑定或撤销原设备 |
 | 调用`ClearSecrets()`后再次调用`FetchAsync`报`sdk.request_cancelled` | 符合预期——每次新通话请创建新的`OneSayTokenSource`与`LiveKit.Room` |
+| `OneSayLiveKitBridge.ConnectAsync`或`OneSayMediaKeyController.RefreshAsync`报`sdk.rtc_encryption` | 请求了E2EE，但已安装的LiveKit Unity版本无法按参与者安装密钥（`OneSayLiveKitE2ee.IsSupported`为false）；或媒体密钥响应无效、房间连接时未设置`RoomOptions.E2EE`、上游LiveKit拒绝了密钥——请改为不启用E2EE加入，或断开连接；没有加密不能继续通话 |
 
 ## 下一步
 

@@ -2,7 +2,7 @@
 
 [English](QUICKSTART.md) | [简体中文](QUICKSTART.zh-CN.md)
 
-Connect a Unity 2022.3 LTS+ scene or `.NET 8` app to a OneSay AI Agent voice call using unmodified upstream `LiveKit.Room` (`io.livekit.livekit-sdk`), observe and update visitor content consent, opt into E2EE media-key delivery, diagnose post-disconnect reasons, and pair OneSay OS hardware via RFC 8628 QR codes.
+Connect a Unity 2022.3 LTS+ scene or `.NET 8` app to a OneSay AI Agent voice call using unmodified upstream `LiveKit.Room` (`io.livekit.livekit-sdk`), observe and update visitor content consent, opt into E2EE media keys, diagnose post-disconnect reasons, and pair OneSay OS hardware via RFC 8628 QR codes.
 
 ## Prerequisites
 
@@ -21,7 +21,7 @@ Add both upstream LiveKit and OneSay to your Unity project's `Packages/manifest.
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1"
   }
 }
 ```
@@ -108,7 +108,7 @@ OneSayCallEndInfo? endInfo = await OneSayCallDiagnosis.FetchCallEndReasonAsync(
 
 `OneSayTokenSource` automatically retries HTTP `202 Accepted` Room preparation responses using bounded `<key>:ready-<n>` idempotency keys (validated within the 255-byte OpenAPI ceiling).
 
-## 6. Device-initiated calls and opt-in E2EE key delivery
+## 6. Device-initiated calls and opt-in E2EE media keys
 
 For OneSay OS device principals (`POST /v1/devices/{device_id}/agent-calls`; omits `OneSay-Registry-Digest` automatically):
 
@@ -126,7 +126,54 @@ OneSayCallEndInfo? diagnosis = await OneSayCallDiagnosis.FetchCallEndReasonAsync
     tokenSource: deviceTokenSource);
 ```
 
-When an authenticated Room uses `mediaEncryption: "e2ee"`, attach `OneSayE2eeKeyPoller.FromControl(...)` to your `IOneSayMediaKeySink` implementation. It polls `GET /v1/rtc/connections/{id}/media-keys` every 15 seconds, installs receiver keys and future sender epochs before activating the active sender epoch, supports pure-BCL RFC 5869 HKDF-SHA256 derivation (`OneSayE2eeKeyPoller.DeriveHkdfSha256`), and retains existing installed keys on transient HTTP/429 failures.
+End-to-end media encryption is not available with LiveKit Unity yet: no released `io.livekit.livekit-sdk` version (2.1.1, 2.2.0) can install per-participant keys. An E2EE join is therefore refused before anything is admitted or connected, with a non-retryable `sdk.rtc_encryption` error:
+
+- `OneSayLiveKitBridge.ConnectAsync` refuses before its admission request when `RoomOptions.E2EE` is set or the token source requests `mediaEncryption: "e2ee"` (`OneSayTokenSource.MediaEncryption`); `Room.Connect` is never called.
+- `OneSayLiveKitE2ee.EnsureSupported()` raises the same error (`OneSayLiveKitE2ee.IsSupported` is the check). Call it before your own `room.Connect` if you connect without `OneSayLiveKitBridge.ConnectAsync`.
+- `OneSayLiveKitMediaKeySink` refuses the same way without calling upstream, so `RefreshAsync` fails closed for any Room.
+- `io.livekit.livekit-sdk` 2.1.1 and 2.2.0 also cannot select the key-derivation function: their `KeyProviderOptions` has no such option and `E2EEOptions` sends empty options to the native layer, which then derives frame keys with PBKDF2. The other OneSay SDKs derive them with HKDF, so a Unity client could not decrypt their media or be decrypted by them. E2EE stays refused until an upstream Unity release can select HKDF.
+
+```csharp
+try
+{
+    await OneSayLiveKitBridge.ConnectAsync(room, tokenSource, new RoomOptions { E2EE = new E2EEOptions() });
+}
+catch (OneSayException error) when (error.ErrorType == "sdk.rtc_encryption")
+{
+    // Refused before admission: join without e2ee instead. A call never continues without its keys.
+    Debug.LogWarning(error.Message);
+}
+```
+
+The gate opens only for a LiveKit Unity version that OneSay has verified to install keys. Then the connection's media keys go to upstream LiveKit through `OneSayMediaKeyController` before you publish the microphone:
+
+```csharp
+OneSayAdmissionSnapshot admission = tokenSource.LastAdmission!;
+var keys = OneSayMediaKeyController.FromControl(
+    control,
+    admission.ConnectionId!,
+    admission.RoomId!,
+    admission.ConnectionGeneration!.Value,
+    new OneSayLiveKitMediaKeySink(room),
+    localIdentity: () => room.LocalParticipant?.Identity,
+    failed: error => Debug.LogWarning($"E2EE media keys: {error.ErrorType}"));
+var keyBridge = OneSayLiveKitMediaKeyBridge.Attach(room, keys);
+try
+{
+    await keys.RefreshAsync();
+}
+catch (OneSayException)
+{
+    // Never continue a call without its keys.
+    keyBridge.Dispose();
+    room.Disconnect();
+    throw;
+}
+```
+
+- `RefreshAsync` reads `GET /v1/rtc/connections/{id}/media-keys` once. It installs every receiver key first and the local sender's key last through `Room.E2EEManager.KeyProvider.SetKey`, then activates the sender's key index with `FrameCryptor.SetKeyIndex`. An invalid response raises `sdk.rtc_encryption` and installs nothing.
+- `OneSayLiveKitMediaKeyBridge` listens to the Room's own events. A reliable data packet on topic `onesay.e2ee.rotate` that has no sender participant (only the server sends these) reads the keys again. A reconnect reads them again. An encryption failure (`E2EeStateChanged`) or a track from a publisher without keys triggers a self-heal read; self-heal reads that install nothing stop after five. A local track published later gets the active sender key index. `Disconnected` disposes the controller.
+- There is no polling and no local clock. A failed background read is retried after one-shot delays of 1, 2, 4, 8 and 16 seconds. If it still fails, or the error is not retryable, `failed` is called once. The installed keys stay and the Room is never disconnected.
 
 ## 7. Hardware companion QR pairing (RFC 8628)
 
@@ -164,6 +211,7 @@ Never call Unity `AudioSettings.Reset()` and never mutate native iOS `AVAudioSes
 | `pairing_code_invalid` (400) or `pairing_session_expired` (410) | The 6-character pairing code is malformed or expired — restart pairing on the hardware device |
 | `device_already_claimed` (409) | The device is already bound to another owner — unbind or revoke it first |
 | `OneSayTokenSource.FetchAsync` fails with `sdk.request_cancelled` after `ClearSecrets()` | Expected — allocate a fresh `OneSayTokenSource` and `LiveKit.Room` for each new call |
+| `OneSayLiveKitBridge.ConnectAsync` or `OneSayMediaKeyController.RefreshAsync` fails with `sdk.rtc_encryption` | E2EE was requested, and the installed LiveKit Unity version cannot install per-participant keys (`OneSayLiveKitE2ee.IsSupported` is false); or the media-key response was invalid, the Room was connected without `RoomOptions.E2EE`, or upstream LiveKit refused the key — join without e2ee, or disconnect; the call must not continue without encryption |
 
 ## Next
 

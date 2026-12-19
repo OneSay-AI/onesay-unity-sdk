@@ -238,6 +238,9 @@ namespace OneSay.Sdk.Rtc
             }
         }
 
+        /// <summary>The media encryption mode this source requests at admission (for example <c>"e2ee"</c>), or null.</summary>
+        public string? MediaEncryption => _mediaEncryption;
+
         /// <summary>Mode A: Anonymous shareable Agent Call Link (POST /v1/agent-calls/join).</summary>
         public static OneSayTokenSource CreateGuest(
             string joinSecret,

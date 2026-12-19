@@ -2,13 +2,25 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.2.1（预览版）
+
+### 变更
+
+- **`OneSayMediaKeyController`取代`OneSayE2eeKeyPoller`**。媒体密钥在加入时读取一次（`RefreshAsync`，失败时加入流程直接失败），之后只在三种情况下重新读取：收到服务端轮换通知（主题为`onesay.e2ee.rotate`、可靠传输且没有发送方参与者的LiveKit数据包）、房间重连，或在加密错误、出现尚无密钥的发布者轨道后做有限次自愈。移除了15秒轮询循环、`Start`/`Stop`、轮询间隔、按计划激活发送方密钥以及HKDF重新派生选项（`DeriveHkdfSha256`）：上游LiveKit直接接收服务端下发的32字节密钥。`IOneSayMediaKeySink`保持不变。后台读取失败后按1、2、4、8、16秒的一次性延迟重试，仍然失败时只调用一次`failed`；已安装的密钥保留，通话不会被断开。
+- **LiveKit媒体密钥接收器与事件桥接**。`OneSayLiveKitMediaKeySink`通过`Room.E2EEManager.KeyProvider.SetKey`安装密钥，并通过`FrameCryptor.SetKeyIndex`激活发送方密钥索引。`OneSayLiveKitMediaKeyBridge.Attach(room, controller)`把房间自身的`DataReceived`、`E2EeStateChanged`、`TrackSubscribed`、`LocalTrackPublished`、`Reconnected`和`Disconnected`事件转给控制器。
+- **E2EE加入在连接之前被明确拒绝**。已发布的`io.livekit.livekit-sdk`（2.1.1、2.2.0）都无法按参与者安装密钥，因此设置了`RoomOptions.E2EE`或令牌来源请求`e2ee`时，`OneSayLiveKitBridge.ConnectAsync`会在发出准入请求之前抛出不可重试的`sdk.rtc_encryption`错误；不会创建准入，也不会调用`Room.Connect`。新增的`OneSayLiveKitE2ee.IsSupported`与`OneSayLiveKitE2ee.EnsureSupported()`为自行调用`room.Connect`的应用提供同一道检查；`OneSayLiveKitMediaKeySink`也同样直接拒绝、不调用上游，不再依赖上游`KeyProvider.SetKey`的失败。新增的`OneSayTokenSource.MediaEncryption`返回令牌来源请求的媒体加密方式。
+
+### 修复
+
+- **轮次模型响应的E2EE密钥**。从接口协议7开始，`getRTCMediaKeys`返回`key_model: "generation"`，并为发送方和每个接收方提供`current_key`。此前SDK对这类响应一个密钥也没有安装，却仍报告成功。现在会按`key_generation % 16`的密钥索引安装每个`current_key`，先安装接收方、最后安装本地发送方；轮次条目缺少可用的`current_key`时抛出`sdk.rtc_encryption`，不会在零密钥的情况下加入通话。接口协议5和6的纪元响应仍然支持。
+
 ## 0.2.0（预览版）
 
 ### 变更
 
 - **设备模式默认使用Agent预设`call`**。`OneSayTokenSource.DefaultDeviceAgentProfile`现为`call`，即所在环境的实时AI Agent，也是OneSay提供的唯一Agent预设。之前的默认值`voice.realtime.v1`不是Agent预设，所以这类通话不会有Agent加入。对于其他预设，服务会在创建任何内容之前拒绝，返回404 `resource_not_found`（`details.resource`为`agent_profile`）。
-- **生成的OpenAPI契约与模型更新至接口协议5–8**。重新生成`OneSayGeneratedSpec.cs`与`OneSayGeneratedModels.cs`，包含已提供服务的接口协议`{ 5, 6, 7, 8 }`、`getRTCMediaKeys`协议声明支持、已发布的Agent预设错误码与授权，以及基于代次的`RtcMediaKeysResource`（`KeyModel`、`CurrentKey`、可空`Keys`与`ExpiresAt`）DTO更新。
-- **E2EE密钥轮询器空安全处理与`0.2.0` UPM清单版本标记**。`OneSayE2eeKeyPoller`现可安全处理基于代次的`RtcMediaKeysResource`响应中的可空`Keys`集合，导出的UPM `package.json`已标记`"version": "0.2.0"`。
+- **生成的OpenAPI契约与模型更新至接口协议5–8**。重新生成`OneSayGeneratedSpec.cs`与`OneSayGeneratedModels.cs`，包含已提供服务的接口协议`{ 5, 6, 7, 8 }`、`getRTCMediaKeys`协议声明支持、已发布的Agent预设错误码与授权，以及基于轮次的`RtcMediaKeysResource`（`KeyModel`、`CurrentKey`、可空`Keys`与`ExpiresAt`）DTO更新。
+- **E2EE密钥轮询器空安全处理与`0.2.0` UPM清单版本标记**。`OneSayE2eeKeyPoller`现可安全处理基于轮次的`RtcMediaKeysResource`响应中的可空`Keys`集合，导出的UPM `package.json`已标记`"version": "0.2.0"`。
 
 ## 0.1.0（预览版）
 

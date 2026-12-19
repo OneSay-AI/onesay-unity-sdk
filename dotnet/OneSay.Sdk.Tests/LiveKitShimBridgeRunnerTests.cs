@@ -19,6 +19,15 @@ namespace OneSay.Sdk.Tests
             runner.AddAsync(
                 "LiveKitUnity.VoiceAgentControllerJoinConsentSyncDisconnectAndClearSecrets",
                 LiveKitVerified::OneSay.Sdk.LiveKitTests.LiveKitBridgeVerificationTests.RunVoiceAgentControllerVerificationAsync);
+            runner.AddAsync(
+                "LiveKitUnity.MediaKeySinkSetKeyFrameCryptorAndRoomEventBridge",
+                LiveKitVerified::OneSay.Sdk.LiveKitTests.LiveKitMediaKeyVerificationTests.RunMediaKeyBridgeVerificationAsync);
+            runner.AddAsync(
+                "LiveKitUnity.E2eeDefaultSinkRefusesWithoutUpstreamCalls",
+                LiveKitVerified::OneSay.Sdk.LiveKitTests.LiveKitMediaKeyVerificationTests.RunDefaultSinkRefusesWithoutUpstreamCallsAsync);
+            runner.AddAsync(
+                "LiveKitUnity.E2eeJoinRefusedBeforeConnect",
+                LiveKitVerified::OneSay.Sdk.LiveKitTests.LiveKitBridgeVerificationTests.RunE2eeJoinRefusedBeforeConnectAsync);
         }
     }
 }

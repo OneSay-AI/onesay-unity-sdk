@@ -18,15 +18,15 @@
 | 精简标准库实现 | `OneSay.Sdk.Control`与`OneSay.Sdk.Rtc`仅基于C# 9.0 / `.NET`标准库编译（`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`，在`.NET 8+` / Unity 6+下零NuGet包），内置禁止3xx重定向与严格字节上限的有界`HttpClient`传输（Control `1 MiB` / RTC与访客`64 KiB`） |
 | Unity音频规范 | 绝不调用`AudioSettings.Reset()`，绝不触碰iOS `AVAudioSession`或Android `AudioManager`；由上游LiveKit FFI统一管理原生音频管线与硬件回声消除 |
 | 访客内容同意 | 提供线程安全单调`(state, epoch)`状态机`OneSayConsentStateMachine`、非侵入式`OneSayConsentBridge`（对称订阅`Connected` / `Reconnected` / `ParticipantAttributesChanged`，`Reconnecting`期间零副作用）以及直接席位`GrantVisitorConsentAsync`/`WithdrawVisitorConsentAsync` |
-| 可选E2EE密钥投递 | `OneSayE2eeKeyPoller`（15秒轮询、纯标准库RFC 5869 HKDF-SHA256、先装未来轮次再装当前轮次）在瞬态HTTP/429错误时保留既有密钥，绝不挂断通话 |
+| 可选E2EE媒体密钥 | `OneSayMediaKeyController`在加入时读取一次密钥，之后只在三种情况下重新读取：收到经LiveKit数据通道下发的服务端轮换通知、房间重连，或在加密错误、出现尚无密钥的发布者轨道后做有限次自愈；不做轮询。先安装接收方密钥，再安装本地发送方密钥，最后激活发送方密钥索引。后台刷新失败时保留已安装的密钥，不会挂断通话。使用LiveKit Unity时，E2EE加入会在准入和连接之前被拒绝并报`sdk.rtc_encryption`（`OneSayLiveKitE2ee`），因为已发布的`io.livekit.livekit-sdk`都无法按参与者安装密钥 |
 | 硬件伴侣配对 | 提供RFC 8628二维码URL解析（`OneSayHardwarePairing.ParsePairingQrUrl`，精确路径白名单`/pair`与`/cloud/pair`、Crockford Base32规范化、零密钥响应守卫）及`LookupDevicePairingAsync`、`ClaimDevicePairingAsync`、`ListMyDevicesAsync` |
 
 ## 架构
 
 | 程序集 / 命名空间 | 依赖 | 职责 |
 | --- | --- | --- |
-| `OneSay.Sdk`（`OneSay.Sdk.Control`、`OneSay.Sdk.Rtc`） | C# 9.0 / `.NET` BCL + `System.Text.Json`（`.NET 8+` / Unity 6+内置；Unity 2022.3 LTS需通过NuGetForUnity或DLL引入） | 生成的OpenAPI操作描述与不可变DTO（`OneSay.Sdk.Control.Generated`）、`OneSayControlClient`、有界`OneSayHttpClientTransport`、`OneSayCanonicalJson`、`OneSayConsentDigest`、`OneSayAuthorityRevision`、`OneSayIdempotency`、`OneSayException`、`OneSayHardwarePairing`、`OneSayTokenSource`、`OneSayConsentStateMachine`、`OneSayConsentBridge`、`OneSayE2eeKeyPoller`及`OneSayCallDiagnosis` |
-| `OneSay.Sdk.LiveKit`（`Runtime/LiveKit/OneSayLiveKitBridge.cs`） | `OneSay.Sdk` + 上游`LiveKit`（`io.livekit.livekit-sdk`，`ONESAY_LIVEKIT_UNITY`） | 薄桥接`OneSayLiveKitBridge.ConnectAsync(Room, ...)`与`OneSayLiveKitBridge.AttachConsentBridge(Room, ...)` |
+| `OneSay.Sdk`（`OneSay.Sdk.Control`、`OneSay.Sdk.Rtc`） | C# 9.0 / `.NET` BCL + `System.Text.Json`（`.NET 8+` / Unity 6+内置；Unity 2022.3 LTS需通过NuGetForUnity或DLL引入） | 生成的OpenAPI操作描述与不可变DTO（`OneSay.Sdk.Control.Generated`）、`OneSayControlClient`、有界`OneSayHttpClientTransport`、`OneSayCanonicalJson`、`OneSayConsentDigest`、`OneSayAuthorityRevision`、`OneSayIdempotency`、`OneSayException`、`OneSayHardwarePairing`、`OneSayTokenSource`、`OneSayConsentStateMachine`、`OneSayConsentBridge`、`OneSayMediaKeyController`及`OneSayCallDiagnosis` |
+| `OneSay.Sdk.LiveKit`（`Runtime/LiveKit/`） | `OneSay.Sdk` + 上游`LiveKit`（`io.livekit.livekit-sdk`，`ONESAY_LIVEKIT_UNITY`） | 薄桥接`OneSayLiveKitBridge.ConnectAsync(Room, ...)`与`OneSayLiveKitBridge.AttachConsentBridge(Room, ...)`；明确的E2EE检查`OneSayLiveKitE2ee`；`OneSayLiveKitMediaKeySink`（`Room.E2EEManager.KeyProvider.SetKey`、`FrameCryptor.SetKeyIndex`）与`OneSayLiveKitMediaKeyBridge.Attach(Room, controller)`（订阅房间自身的`DataReceived`、`E2EeStateChanged`、`TrackSubscribed`、`LocalTrackPublished`、`Reconnected`和`Disconnected`事件） |
 
 ## 环境要求
 
@@ -43,7 +43,7 @@
 
 ```text
 https://github.com/livekit/client-sdk-unity.git
-https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0
+https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1
 ```
 
 或直接将依赖写入Unity项目的`Packages/manifest.json`：
@@ -52,7 +52,7 @@ https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1"
   }
 }
 ```
@@ -115,7 +115,7 @@ var devices = await client.ListMyDevicesAsync();
 - **服务端权威校验JWT过期：** SDK不在本地拿系统时钟比对JWT `exp`，避免时钟偏差导致误拒。
 - **音频控制权：** 切勿直接调用`AudioSettings.Reset()`或修改原生系统音频单例，原生音频路由由上游LiveKit FFI统一负责。
 
-包含`VoiceAgentController`、访客内容同意、E2EE密钥轮询与断线后诊断的完整说明请阅读[快速入门](docs/QUICKSTART.zh-CN.md)。
+包含`VoiceAgentController`、访客内容同意、E2EE媒体密钥与断线后诊断的完整说明请阅读[快速入门](docs/QUICKSTART.zh-CN.md)。
 
 ## 示例
 

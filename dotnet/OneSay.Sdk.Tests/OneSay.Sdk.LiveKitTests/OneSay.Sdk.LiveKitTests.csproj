@@ -17,5 +17,6 @@
     <Compile Include="..\..\..\Samples~\VoiceAgentStarter\VoiceAgentController.cs" Link="Samples\VoiceAgentController.cs" />
     <Compile Include="LiveKitUpstreamStubTests.cs" />
     <Compile Include="LiveKitBridgeVerificationTests.cs" />
+    <Compile Include="LiveKitMediaKeyVerificationTests.cs" />
   </ItemGroup>
 </Project>

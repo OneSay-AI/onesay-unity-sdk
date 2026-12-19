@@ -201,6 +201,101 @@ namespace OneSay.Sdk.LiveKitTests
             AssertTrue(controller.ActiveRoom is null, "ActiveRoom must be cleared after DisconnectCall");
         }
 
+        /// <summary>
+        /// An end-to-end encrypted join is refused explicitly before anything is admitted, fetched or connected:
+        /// <c>RoomOptions.E2EE</c> set, or an authenticated token source that requests <c>"e2ee"</c>.
+        /// </summary>
+        public static async Task RunE2eeJoinRefusedBeforeConnectAsync()
+        {
+            AssertTrue(!OneSayLiveKitE2ee.IsSupported, "no verified LiveKit Unity version opens the E2EE gate in this build");
+            int requests = 0;
+            var stub = new InlineStubTransport((req, _) =>
+            {
+                Interlocked.Increment(ref requests);
+                throw new InvalidOperationException("an E2EE join must not reach the Control API: " + req.Url);
+            });
+
+            // 1. RoomOptions.E2EE on a guest join.
+            var guestRoom = new Room();
+            using (var guest = OneSayTokenSource.CreateGuest(new string('E', 43), "Unity Guest E2EE", transport: stub))
+            {
+                OneSayException error = await ExpectRefusalAsync(() => OneSayLiveKitBridge.ConnectAsync(
+                    guestRoom,
+                    guest,
+                    new RoomOptions { E2EE = new E2EEOptions() }));
+                AssertTrue(error.Code == OneSayErrorCode.ResourceStateInvalid, "the refusal is resource_state_invalid");
+                AssertTrue(guest.LastAdmission is null, "nothing was admitted");
+            }
+            AssertTrue(guestRoom.ConnectCallCount == 0, "Room.Connect is never called for a refused E2EE join");
+
+            // 2. An authenticated token source that requests "e2ee" or any non-empty mode other than "none" fails closed.
+            var authRoom = new Room();
+            using (var control = new OneSayControlClient(bearerToken: "short_lived_user_token", transport: stub))
+            {
+                foreach (string mode in new[] { "e2ee", "E2EE", "e2ee_v2" })
+                {
+                    using (var auth = OneSayTokenSource.CreateAuthenticated(
+                        control: control,
+                        roomId: "room_e2ee_1",
+                        appSessionId: "appsess_e2ee_1",
+                        mediaEncryption: mode))
+                    {
+                        AssertTrue(auth.MediaEncryption == mode, "the token source reports the requested media encryption: " + mode);
+                        await ExpectRefusalAsync(() => OneSayLiveKitBridge.ConnectAsync(authRoom, auth, new RoomOptions()));
+                        AssertTrue(auth.LastAdmission is null, "nothing was admitted for mode: " + mode);
+                    }
+                }
+
+                // 3. Explicit "none" or null requests no media encryption, so the E2EE gate does not refuse before transport.
+                foreach (string? mode in new[] { (string?)null, "none" })
+                {
+                    int reachedTransport = 0;
+                    var passThroughTransport = new InlineStubTransport((req, _) =>
+                    {
+                        Interlocked.Increment(ref reachedTransport);
+                        throw OneSayException.NetworkUnavailable("sentinel after E2EE gate", retryable: false);
+                    });
+                    using (var plainControl = new OneSayControlClient(bearerToken: "short_lived_user_token", transport: passThroughTransport))
+                    using (var plain = OneSayTokenSource.CreateAuthenticated(
+                        control: plainControl,
+                        roomId: "room_plain_1",
+                        appSessionId: "appsess_plain_1",
+                        mediaEncryption: mode))
+                    {
+                        AssertTrue(plain.MediaEncryption == mode, "plain source preserves media encryption mode");
+                        bool sawTransportSentinel = false;
+                        try
+                        {
+                            await OneSayLiveKitBridge.ConnectAsync(authRoom, plain, new RoomOptions());
+                        }
+                        catch (OneSayException err) when (err.ErrorType == "sdk.network")
+                        {
+                            sawTransportSentinel = true;
+                        }
+                        AssertTrue(sawTransportSentinel && reachedTransport == 1, "plain mode passes E2EE gate and reaches admission");
+                    }
+                }
+            }
+            AssertTrue(authRoom.ConnectCallCount == 0, "Room.Connect is never called for a refused E2EE admission");
+            AssertTrue(Volatile.Read(ref requests) == 0, "a refused E2EE join sends no Control API request");
+        }
+
+        private static async Task<OneSayException> ExpectRefusalAsync(Func<Task> action)
+        {
+            try
+            {
+                await action();
+            }
+            catch (OneSayException error)
+            {
+                AssertTrue(error.ErrorType == "sdk.rtc_encryption", "the refusal is sdk.rtc_encryption");
+                AssertTrue(!error.Retryable, "the refusal is not retryable");
+                AssertTrue(error.InnerException is null, "the refusal is OneSay's own, not a mapped upstream error");
+                return error;
+            }
+            throw new InvalidOperationException("Assertion failed: expected an sdk.rtc_encryption refusal.");
+        }
+
         private static string BuildSyntheticJwt(string payloadJson)
         {
             string header = Base64Url("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");

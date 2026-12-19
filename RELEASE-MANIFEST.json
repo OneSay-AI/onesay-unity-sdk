@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "onesay-unity-sdk",
-  "version": "v0.2.0",
+  "version": "v0.2.1",
   "files": [
     {
       "path": ".gitattributes",
@@ -15,13 +15,13 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 3995,
-      "sha256": "5f181617fd58ccfbb2b350f0404993c761f88ed2ffe23cd0c92ada602fa4a066"
+      "bytes": 6571,
+      "sha256": "08a78aa700e3f6d477e8cc846d8b1b3e789e4003ce8b4161d9048d0ec191927b"
     },
     {
       "path": "CHANGELOG.zh-CN.md",
-      "bytes": 3779,
-      "sha256": "39f88963a0cb64684ee9a298a1b23920dfaba6a47da1c6a45e298e118d7c51e4"
+      "bytes": 6334,
+      "sha256": "2e035a7c21f305b59e057a59fa6ea47ddf716b687472bcddb764a37773aa0367"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -45,23 +45,23 @@
     },
     {
       "path": "README.md",
-      "bytes": 10258,
-      "sha256": "ea190c5d54bd294a8a14256a5f000c888879805d54c3c4765aefbf329b5e9abd"
+      "bytes": 10987,
+      "sha256": "b2c1711b3c5f9bf11294077733b0e8981c3fc09df4d2abfe407fcc69b23f4c54"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 10028,
-      "sha256": "a40212bd01974e9609dbb9e39a0e75565b4409ab43346059dacaff7fd4e5109d"
+      "bytes": 10817,
+      "sha256": "841295964627b94fcf347b782afcda7370a0d317062be3a3e0c9ebbf393b4c41"
     },
     {
       "path": "Runtime/Control/Generated/OneSayGeneratedModels.cs",
-      "bytes": 72158,
-      "sha256": "7986b22dbcb1fa6cc8ff052e680af464a3f5def431145bc2e2643a8b63be5167"
+      "bytes": 72695,
+      "sha256": "71b487757e64b7ef4b0f4869122e49e682aced02dc9a0522969da9742143073d"
     },
     {
       "path": "Runtime/Control/Generated/OneSayGeneratedSpec.cs",
-      "bytes": 151902,
-      "sha256": "bd5b2cfaf7ad14f9d161d4470693a8d9b0857055923449ed9dfa63b46e342ec4"
+      "bytes": 153497,
+      "sha256": "7c03a57797c29ce611bdfe18e7a4981df867da658401b6d27e994f49506803e2"
     },
     {
       "path": "Runtime/Control/OneSayCanonicalJson.cs",
@@ -100,8 +100,13 @@
     },
     {
       "path": "Runtime/LiveKit/OneSayLiveKitBridge.cs",
-      "bytes": 9002,
-      "sha256": "08b51b8d82f7d89a2d8ab0934ecc96c3203365d02a929be52a4dbeb3ee43345f"
+      "bytes": 9672,
+      "sha256": "cab811755bcac12add45831415510b78f459cbcb3ba4e5a6ae70f10157b68b9c"
+    },
+    {
+      "path": "Runtime/LiveKit/OneSayLiveKitMediaKeys.cs",
+      "bytes": 11557,
+      "sha256": "448e8350e0c772a814f96d280261cbe319d201520a9ac758dd03e1a0f7b6bdc2"
     },
     {
       "path": "Runtime/OneSay.Sdk.asmdef",
@@ -119,14 +124,14 @@
       "sha256": "7d1b326c0666f5fe98c3dd87cab42cb898d627869b2226b9406346d5260f7b98"
     },
     {
-      "path": "Runtime/Rtc/OneSayE2eeKeyPoller.cs",
-      "bytes": 33687,
-      "sha256": "9f60a8e37b4591450416af7f0e07ced3de809efd6b0ff364a121a705ac805f9b"
+      "path": "Runtime/Rtc/OneSayMediaKeyController.cs",
+      "bytes": 52829,
+      "sha256": "89acce267afde0877838146bd58ddeb351d29a9f8b0b9d147f6ba2b98729a0f5"
     },
     {
       "path": "Runtime/Rtc/OneSayTokenSource.cs",
-      "bytes": 55266,
-      "sha256": "441134e024a002ab1799691964e5f14b54b623d7e8b49e8c46dc0503eb593427"
+      "bytes": 55456,
+      "sha256": "1816c55212c993cfa9215beccb9e52c24b8afc08a09f6b265ae626db345fdd96"
     },
     {
       "path": "SECURITY.md",
@@ -175,13 +180,13 @@
     },
     {
       "path": "docs/QUICKSTART.md",
-      "bytes": 9154,
-      "sha256": "ad966fe0f231faa66fca90dd62ce5545c15b77b965872084dffd1b1f9501bb93"
+      "bytes": 12728,
+      "sha256": "9fc74ae964e91bd41f39a99ab8e4069e1eb0f1507d61c7551c56f713190ecac3"
     },
     {
       "path": "docs/QUICKSTART.zh-CN.md",
-      "bytes": 8723,
-      "sha256": "737fe85b47dc197849b11f1c80065c97527d1dc2c04de9e8ff5792f93b8451c6"
+      "bytes": 12198,
+      "sha256": "a1f5c0caa98a71a92e20fbe46296f004289d53d50c5ff640f8fa9bbbffb3c73e"
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/ConformanceTests.cs",
@@ -195,8 +200,8 @@
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/LiveKitShimBridgeRunnerTests.cs",
-      "bytes": 1036,
-      "sha256": "31618cf0365cf9e6ad171c4d2ad6d6c2bb8529c9e972e4ea4845b23cb21c8bfe"
+      "bytes": 1733,
+      "sha256": "140e188a7de1537c656181cfd8c156c148c743017f4875c57bcb1e73e50c2200"
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/LoopbackHttpTests.cs",
@@ -205,18 +210,23 @@
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitBridgeVerificationTests.cs",
-      "bytes": 14512,
-      "sha256": "0d09a7299cbdb64a9763fa4b2bdbbe331724ad6ebca88df85de7951a3c9ea187"
+      "bytes": 19839,
+      "sha256": "d9cb0fb02117540c97834d3898d3952ea67728034cf6a2c5a5572a2ea5451f8f"
+    },
+    {
+      "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitMediaKeyVerificationTests.cs",
+      "bytes": 15222,
+      "sha256": "6fdf3b5286054a1b8ace142703b066a9fa876713713083acbee052b9c5c41af2"
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitUpstreamStubTests.cs",
-      "bytes": 6398,
-      "sha256": "3015b525302a56cde874bf978c051d00cd9ef5551e2d9a89761348a53c3efb77"
+      "bytes": 13375,
+      "sha256": "51a601140032b96be8dba5628f635bb42fe5a851e8be8b0f306278501b487ea4"
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/OneSay.Sdk.LiveKitTests.csproj",
-      "bytes": 935,
-      "sha256": "c3ffa7e352abd6c5b55f254dc9b1b3a42e5ac44f871a5ec22c1483f9a3ab09c9"
+      "bytes": 997,
+      "sha256": "156ff33775cf235c84e782459e388330ea9dcd676cf5360cdfbfb79e095347eb"
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.Tests.csproj",
@@ -230,8 +240,8 @@
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/RtcTests.cs",
-      "bytes": 42228,
-      "sha256": "f296d6a758d2371b201ae6b71ffb041eb38a395dae02ac83f2c7226d14577708"
+      "bytes": 77558,
+      "sha256": "d145d6d169a02e7cca4218429858ec7a5b6fbed8be21060dd94ba4bbcb41d4be"
     },
     {
       "path": "dotnet/OneSay.Sdk.Tests/TestRunnerTests.cs",
@@ -246,7 +256,7 @@
     {
       "path": "package.json",
       "bytes": 966,
-      "sha256": "f1953d2d6415bb4e32e1fac1dd086823552252374ac2792bb8dca098bb7353e7"
+      "sha256": "53a1d81f1e3b24e60408c0d9fdacbe1b46339702535ae8fd854a9a3925a360f6"
     }
   ]
 }

@@ -1,4 +1,4 @@
-// Code generated from OneSay canonical specs (SHA-256: 57138b3a1336bbc4923ae70efc426ac44cb43eb7efde3582257954776ff03efa). DO NOT EDIT.
+// Code generated from OneSay canonical specs (SHA-256: 9c61a10f7e416f55ba531180885985e4fa12a9cb907fe8fcde82a05b6931a778). DO NOT EDIT.
 
 #nullable enable
 
@@ -1499,16 +1499,18 @@ namespace OneSay.Sdk.Control.Generated
             string hardwareId,
             string boardFamily,
             string model,
-            string gatewayHost,
+            string? gatewayHost = null,
             string? firmwareVersion = null,
-            string? hardwareVariant = null)
+            string? hardwareVariant = null,
+            string? applicationType = null)
         {
             HardwareId = hardwareId ?? throw new ArgumentNullException(nameof(hardwareId));
             BoardFamily = boardFamily ?? throw new ArgumentNullException(nameof(boardFamily));
             Model = model ?? throw new ArgumentNullException(nameof(model));
-            GatewayHost = gatewayHost ?? throw new ArgumentNullException(nameof(gatewayHost));
+            GatewayHost = gatewayHost;
             FirmwareVersion = firmwareVersion;
             HardwareVariant = hardwareVariant;
+            ApplicationType = applicationType;
         }
 
         [JsonPropertyName("hardware_id")]
@@ -1521,7 +1523,8 @@ namespace OneSay.Sdk.Control.Generated
         public string Model { get; }
 
         [JsonPropertyName("gateway_host")]
-        public string GatewayHost { get; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? GatewayHost { get; }
 
         [JsonPropertyName("firmware_version")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -1530,6 +1533,10 @@ namespace OneSay.Sdk.Control.Generated
         [JsonPropertyName("hardware_variant")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? HardwareVariant { get; }
+
+        [JsonPropertyName("application_type")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ApplicationType { get; }
     }
 
     /// <summary>Source schema: DevicePairingSessionResource</summary>
@@ -1745,6 +1752,7 @@ namespace OneSay.Sdk.Control.Generated
             string ownershipState,
             string expiresAt,
             IReadOnlyList<DevicePairingWorkspaceSummary> workspaces,
+            string? applicationType = null,
             string? firmwareVersion = null,
             string? hardwareVariant = null,
             string? existingDeviceId = null,
@@ -1759,6 +1767,7 @@ namespace OneSay.Sdk.Control.Generated
             OwnershipState = ownershipState ?? throw new ArgumentNullException(nameof(ownershipState));
             ExpiresAt = expiresAt ?? throw new ArgumentNullException(nameof(expiresAt));
             Workspaces = OneSayModelCollections.CopyReadOnlyList<DevicePairingWorkspaceSummary>(workspaces, nameof(workspaces));
+            ApplicationType = applicationType;
             FirmwareVersion = firmwareVersion;
             HardwareVariant = hardwareVariant;
             ExistingDeviceId = existingDeviceId;
@@ -1771,6 +1780,10 @@ namespace OneSay.Sdk.Control.Generated
 
         [JsonPropertyName("status")]
         public string Status { get; }
+
+        [JsonPropertyName("application_type")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ApplicationType { get; }
 
         [JsonPropertyName("board_family")]
         public string BoardFamily { get; }

@@ -2,6 +2,18 @@
 
 [English](CHANGELOG.md) | [简体中文](CHANGELOG.zh-CN.md)
 
+## 0.2.1 (preview)
+
+### Changed
+
+- **`OneSayMediaKeyController` replaces `OneSayE2eeKeyPoller`.** Media keys are read once at join (`RefreshAsync`, which fails the join closed) and again only on a server rotation notice (reliable LiveKit data on topic `onesay.e2ee.rotate` with no sender participant), a reconnect, or a bounded self-heal after an encryption error or a track from a publisher without keys. The 15-second polling loop, `Start`/`Stop`, the poll interval, the scheduled sender activation and the HKDF re-derivation option (`DeriveHkdfSha256`) are removed: upstream LiveKit receives the 32-byte key as delivered. `IOneSayMediaKeySink` is unchanged. A failed background read retries after one-shot delays of 1, 2, 4, 8 and 16 seconds, then calls `failed` once; installed keys stay and the call is never disconnected.
+- **LiveKit media-key sink and event bridge.** `OneSayLiveKitMediaKeySink` installs keys with `Room.E2EEManager.KeyProvider.SetKey` and activates the sender's key index with `FrameCryptor.SetKeyIndex`. `OneSayLiveKitMediaKeyBridge.Attach(room, controller)` feeds the Room's own `DataReceived`, `E2EeStateChanged`, `TrackSubscribed`, `LocalTrackPublished`, `Reconnected` and `Disconnected` events to the controller.
+- **E2EE joins are refused explicitly before connect.** No released `io.livekit.livekit-sdk` (2.1.1, 2.2.0) can install per-participant keys, so `OneSayLiveKitBridge.ConnectAsync` now raises a non-retryable `sdk.rtc_encryption` error before its admission request when `RoomOptions.E2EE` is set or the token source requests `e2ee`; nothing is admitted and `Room.Connect` is not called. The new `OneSayLiveKitE2ee.IsSupported` and `OneSayLiveKitE2ee.EnsureSupported()` expose the same gate for apps that call `room.Connect` themselves, and `OneSayLiveKitMediaKeySink` refuses the same way without calling upstream, instead of relying on the upstream `KeyProvider.SetKey` failure. The new `OneSayTokenSource.MediaEncryption` reports the media encryption a source requests.
+
+### Fixed
+
+- **E2EE keys for generation-model responses.** For Contract Protocol 7 and later, `getRTCMediaKeys` answers with `key_model: "generation"` and a `current_key` per sender and receiver. The SDK installed nothing from these responses and still reported success. It now installs each `current_key` at key index `key_generation % 16`, receivers first and the local sender last, and rejects a generation entry without a usable `current_key` with `sdk.rtc_encryption` instead of joining with zero keys. Protocol 5 and 6 epoch responses are still accepted.
+
 ## 0.2.0 (preview)
 
 ### Changed

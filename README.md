@@ -18,15 +18,15 @@ Add OneSay realtime voice, visitor content consent, and RFC 8628 hardware compan
 | Minimal standard-library footprint | `OneSay.Sdk.Control` and `OneSay.Sdk.Rtc` compile cleanly under C# 9.0 / `.NET 8` BCL (`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`, zero NuGet packages on `.NET 8+` / Unity 6+) with bounded non-redirecting `HttpClient` transport (`1 MiB` Control / `64 KiB` RTC & Guest) |
 | Unity audio hygiene | Never calls `AudioSettings.Reset()` and never touches native iOS `AVAudioSession` or Android `AudioManager`; upstream LiveKit FFI owns native audio routing and acoustic echo cancellation |
 | Visitor content consent | Thread-safe monotonic `(state, epoch)` `OneSayConsentStateMachine`, non-intrusive `OneSayConsentBridge` (symmetric `Connected` / `Reconnected` / `ParticipantAttributesChanged` subscriptions, zero side effects during `Reconnecting`), and direct-seat `GrantVisitorConsentAsync` / `WithdrawVisitorConsentAsync` |
-| Opt-in E2EE key delivery | `OneSayE2eeKeyPoller` (15 s polling, pure BCL RFC 5869 HKDF-SHA256, future-epoch preloading before active epoch activation) retains installed keys on transient HTTP/429 errors without dropping active calls |
+| Opt-in E2EE media keys | `OneSayMediaKeyController` reads the keys once at join, then again only on a server rotation notice over LiveKit data, a reconnect, or a bounded self-heal after an encryption error or a track from a publisher without keys; no polling. It installs receiver keys first, then the local sender's key, then activates the sender's key index. A failed background refresh keeps the installed keys and never disconnects the call. With LiveKit Unity an E2EE join is refused before admission and connect with `sdk.rtc_encryption` (`OneSayLiveKitE2ee`), because no released `io.livekit.livekit-sdk` can install per-participant keys |
 | Hardware companion pairing | RFC 8628 QR URL parser (`OneSayHardwarePairing.ParsePairingQrUrl`, exact `/pair` & `/cloud/pair` path whitelist, Crockford Base32 normalization, zero-secret response guard) plus `LookupDevicePairingAsync`, `ClaimDevicePairingAsync`, and `ListMyDevicesAsync` |
 
 ## Architecture
 
 | Assembly / Namespace | Dependencies | Purpose |
 | --- | --- | --- |
-| `OneSay.Sdk` (`OneSay.Sdk.Control`, `OneSay.Sdk.Rtc`) | C# 9.0 / `.NET` BCL + `System.Text.Json` (built into `.NET 8+` / Unity 6+; add via NuGetForUnity or DLL on Unity 2022.3 LTS) | Generated OpenAPI operation descriptors and immutable DTOs (`OneSay.Sdk.Control.Generated`), `OneSayControlClient`, bounded `OneSayHttpClientTransport`, `OneSayCanonicalJson`, `OneSayConsentDigest`, `OneSayAuthorityRevision`, `OneSayIdempotency`, `OneSayException`, `OneSayHardwarePairing`, `OneSayTokenSource`, `OneSayConsentStateMachine`, `OneSayConsentBridge`, `OneSayE2eeKeyPoller`, and `OneSayCallDiagnosis` |
-| `OneSay.Sdk.LiveKit` (`Runtime/LiveKit/OneSayLiveKitBridge.cs`) | `OneSay.Sdk` + upstream `LiveKit` (`io.livekit.livekit-sdk`, `ONESAY_LIVEKIT_UNITY`) | Thin `OneSayLiveKitBridge.ConnectAsync(Room, ...)` and `OneSayLiveKitBridge.AttachConsentBridge(Room, ...)` |
+| `OneSay.Sdk` (`OneSay.Sdk.Control`, `OneSay.Sdk.Rtc`) | C# 9.0 / `.NET` BCL + `System.Text.Json` (built into `.NET 8+` / Unity 6+; add via NuGetForUnity or DLL on Unity 2022.3 LTS) | Generated OpenAPI operation descriptors and immutable DTOs (`OneSay.Sdk.Control.Generated`), `OneSayControlClient`, bounded `OneSayHttpClientTransport`, `OneSayCanonicalJson`, `OneSayConsentDigest`, `OneSayAuthorityRevision`, `OneSayIdempotency`, `OneSayException`, `OneSayHardwarePairing`, `OneSayTokenSource`, `OneSayConsentStateMachine`, `OneSayConsentBridge`, `OneSayMediaKeyController`, and `OneSayCallDiagnosis` |
+| `OneSay.Sdk.LiveKit` (`Runtime/LiveKit/`) | `OneSay.Sdk` + upstream `LiveKit` (`io.livekit.livekit-sdk`, `ONESAY_LIVEKIT_UNITY`) | Thin `OneSayLiveKitBridge.ConnectAsync(Room, ...)` and `OneSayLiveKitBridge.AttachConsentBridge(Room, ...)`; the explicit E2EE gate `OneSayLiveKitE2ee`; `OneSayLiveKitMediaKeySink` (`Room.E2EEManager.KeyProvider.SetKey`, `FrameCryptor.SetKeyIndex`) and `OneSayLiveKitMediaKeyBridge.Attach(Room, controller)` (the Room's own `DataReceived`, `E2EeStateChanged`, `TrackSubscribed`, `LocalTrackPublished`, `Reconnected` and `Disconnected` events) |
 
 ## Requirements
 
@@ -43,7 +43,7 @@ Open **Window -> Package Manager -> + -> Add package from git URL...** and add b
 
 ```text
 https://github.com/livekit/client-sdk-unity.git
-https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0
+https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1
 ```
 
 Or add the entry directly to your Unity project's `Packages/manifest.json`:
@@ -52,7 +52,7 @@ Or add the entry directly to your Unity project's `Packages/manifest.json`:
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.0"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1"
   }
 }
 ```
@@ -115,7 +115,7 @@ Key notes:
 - **Server-authoritative JWT expiry:** The SDK never compares JWT `exp` claims against the local device wall clock, avoiding false failures under clock skew.
 - **Audio ownership:** Never call `AudioSettings.Reset()` or mutate native OS audio singletons directly; upstream LiveKit FFI owns native audio routing.
 
-For a full walkthrough including `VoiceAgentController`, visitor content consent, E2EE key polling, and post-disconnect call diagnosis, see the [Quickstart](docs/QUICKSTART.md).
+For a full walkthrough including `VoiceAgentController`, visitor content consent, E2EE media keys, and post-disconnect call diagnosis, see the [Quickstart](docs/QUICKSTART.md).
 
 ## Samples
 
