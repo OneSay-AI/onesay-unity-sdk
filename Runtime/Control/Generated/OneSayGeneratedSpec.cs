@@ -1,4 +1,4 @@
-// Code generated from OneSay canonical specs (SHA-256: 9c61a10f7e416f55ba531180885985e4fa12a9cb907fe8fcde82a05b6931a778). DO NOT EDIT.
+// Code generated from OneSay canonical specs (SHA-256: 678c54d4c06dfe7db4c5d11409c624c0a33413ab2b4f1641c927b83c2187f71a). DO NOT EDIT.
 
 #nullable enable
 
@@ -12,9 +12,9 @@ namespace OneSay.Sdk.Control.Generated
     /// <summary>Canonical OneSay Control API metadata generated from OpenAPI 3.1 and error specs.</summary>
     public static class OneSaySpecMetadata
     {
-        public const string SpecSha256 = "9c61a10f7e416f55ba531180885985e4fa12a9cb907fe8fcde82a05b6931a778";
+        public const string SpecSha256 = "678c54d4c06dfe7db4c5d11409c624c0a33413ab2b4f1641c927b83c2187f71a";
         public const string DefaultProductionBaseUrl = "https://api.onesay.com";
-        public const int CurrentContractProtocol = 8;
+        public const int CurrentContractProtocol = 10;
         public const int SdkContractProtocol = 5;
         public const int OperationCount = 193;
         public const int ErrorCodeCount = 112;
@@ -23,7 +23,7 @@ namespace OneSay.Sdk.Control.Generated
         public const string DelegationIdHeader = "OneSay-Delegation-Id";
         public const string RequestIdHeader = "X-OneSay-Request-ID";
 
-        public static IReadOnlyList<int> ServedContractProtocols { get; } = Array.AsReadOnly(new[] { 5, 6, 7, 8 });
+        public static IReadOnlyList<int> ServedContractProtocols { get; } = Array.AsReadOnly(new[] { 5, 6, 7, 8, 9, 10 });
         public static IReadOnlyList<string> ForbiddenClientCredentialPrefixes { get; } = Array.AsReadOnly(new[] { "osp_" });
     }
 
@@ -270,6 +270,8 @@ namespace OneSay.Sdk.Control.Generated
                 [6] = new OneSayContractProtocol(6, "a4c96fea09f5a2f0b9dd7587208f2d85a7c51db65a6b53a283a3960d8460c24b", true),
                 [7] = new OneSayContractProtocol(7, "24a36dbdc049996010ac0bfe5a209967d9f23dc7f7915a7f979363eb9f1fedd5", true),
                 [8] = new OneSayContractProtocol(8, "4f49b0e27f0fd7c3e158ea8b64a6b3225de862aed4745483342ffbc789b60227", true),
+                [9] = new OneSayContractProtocol(9, "7aafc612011dbf95ff651fcc81d7dd503045184d02ed2342c75f7d4fc177285b", true),
+                [10] = new OneSayContractProtocol(10, "b3f1e7772a569b71650ce0c1c1486f4eb34395c8e16430a05ead76a56cd62432", true),
             });
 
         public static OneSayContractProtocol Current => All[OneSaySpecMetadata.CurrentContractProtocol];
@@ -2047,7 +2049,7 @@ namespace OneSay.Sdk.Control.Generated
                 OneSayAuthMode.Bearer,
                 OneSayIdempotencyMode.None,
                 3,
-                true,
+                false,
                 true,
                 false,
                 new[] { "device_id" },

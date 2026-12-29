@@ -27,7 +27,7 @@ During the preview, security fixes go to the latest published version only.
 
 ## Dependencies
 
-The core `OneSay.Sdk.Control` and `OneSay.Sdk.Rtc` namespaces rely solely on C# 9.0 and the standard `.NET` BCL (with `System.Text.Json` built in on `.NET 8+` / Unity 6+, or supplied via NuGetForUnity / managed DLL on Unity 2022.3 LTS). For live WebRTC audio and video in Unity, apps install unmodified upstream [`livekit/client-sdk-unity`](https://github.com/livekit/client-sdk-unity) (`io.livekit.livekit-sdk`), listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Your Unity project's `Packages/packages-lock.json` records the exact package revisions resolved for your build. If you find a problem that you believe lies in a dependency, report it to OneSay as above; you may also report it to its maintainers.
+The core `OneSay.Sdk.Control` and `OneSay.Sdk.Rtc` namespaces rely solely on C# 9.0 and the standard `.NET` BCL (with `System.Text.Json`, which `.NET 8+` has built in and a Unity project adds with NuGetForUnity or as DLLs). For live WebRTC audio and video in Unity, apps install unmodified upstream [`livekit/client-sdk-unity`](https://github.com/livekit/client-sdk-unity) (`io.livekit.livekit-sdk`), listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Your Unity project's `Packages/packages-lock.json` records the exact package revisions resolved for your build. If you find a problem that you believe lies in a dependency, report it to OneSay as above; you may also report it to its maintainers.
 
 ## Your responsibilities
 

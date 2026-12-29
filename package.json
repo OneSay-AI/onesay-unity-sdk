@@ -1,6 +1,6 @@
 {
   "name": "com.onesay.sdk",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "displayName": "OneSay SDK",
   "description": "OneSay Unity C# and .NET SDK: OpenAPI-generated Control API, RFC 8628 hardware pairing, and LiveKit-native realtime voice composition.",
   "unity": "2022.3",

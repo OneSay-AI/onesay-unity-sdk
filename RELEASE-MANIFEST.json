@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "name": "onesay-unity-sdk",
-  "version": "v0.2.1",
+  "version": "v0.2.2",
   "files": [
     {
       "path": ".gitattributes",
@@ -15,13 +15,23 @@
     },
     {
       "path": "CHANGELOG.md",
-      "bytes": 6571,
-      "sha256": "08a78aa700e3f6d477e8cc846d8b1b3e789e4003ce8b4161d9048d0ec191927b"
+      "bytes": 8240,
+      "sha256": "8f2cd45a5ed9e06af481fd882c1c0dc4e72764bfd3cacf74cba6a48756d3c2e6"
+    },
+    {
+      "path": "CHANGELOG.md.meta",
+      "bytes": 158,
+      "sha256": "a2bdc940dfb7c2b8ba3508b3bff21e329a17f80447fba5da3b48c5b35a18c2ee"
     },
     {
       "path": "CHANGELOG.zh-CN.md",
-      "bytes": 6334,
-      "sha256": "2e035a7c21f305b59e057a59fa6ea47ddf716b687472bcddb764a37773aa0367"
+      "bytes": 7985,
+      "sha256": "29ddfc0263a60d29f0113b48131803ffc0e2880bc2e91ded42d6c1e0624c5bf0"
+    },
+    {
+      "path": "CHANGELOG.zh-CN.md.meta",
+      "bytes": 158,
+      "sha256": "e40302b8f16ad08e10c5b0b049b53e04469d0df933350f1d11461bb99b674a71"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -29,9 +39,19 @@
       "sha256": "d43e201969aecedae577b5d59f692efdebd39d92b0c909f06992d433e17f8ae8"
     },
     {
+      "path": "CONTRIBUTING.md.meta",
+      "bytes": 158,
+      "sha256": "5a41ea0ef7ad2a7768322bcbcb9ccdd5dd3134314fc1cf9681873a32d55a3438"
+    },
+    {
       "path": "CONTRIBUTING.zh-CN.md",
       "bytes": 1034,
       "sha256": "48c9eeaca079a9ab6827118a950bd1b86ad12a37977e378fda58bc75a6cdfa42"
+    },
+    {
+      "path": "CONTRIBUTING.zh-CN.md.meta",
+      "bytes": 158,
+      "sha256": "754bc64bf0ccf26259d8d0600d2a282cddf9e7161c1e7f64ec3c08d4af94ac91"
     },
     {
       "path": "LICENSE",
@@ -39,29 +59,79 @@
       "sha256": "f810da72f33d2a0e2359a1822df0ac4330405e9d465d260418fa60fa781961fa"
     },
     {
+      "path": "LICENSE.meta",
+      "bytes": 155,
+      "sha256": "ea0fe90bd0deded216e5643cd2f8b506410805d17feff5f774fe6f397805d03d"
+    },
+    {
       "path": "NOTICE",
       "bytes": 257,
       "sha256": "b4837ce66dab57aa7b117d331310c762dbbb7f5e429b0df3f26f55ec0698ed3c"
     },
     {
+      "path": "NOTICE.meta",
+      "bytes": 155,
+      "sha256": "2c070e5dd1d1ebec40052526ce730ca6b22b96efb0eea101ea96ecd1c3ecc679"
+    },
+    {
       "path": "README.md",
-      "bytes": 10987,
-      "sha256": "b2c1711b3c5f9bf11294077733b0e8981c3fc09df4d2abfe407fcc69b23f4c54"
+      "bytes": 10927,
+      "sha256": "49e749bd35a32c94299ee8ee6675c5cf0b7d3be8cedf20d1e81388a1f1b58990"
+    },
+    {
+      "path": "README.md.meta",
+      "bytes": 158,
+      "sha256": "9cdbb8b4e86b853a274282f1ed9abe5ec976e1ff4b774df461642ab28e2c9fc2"
     },
     {
       "path": "README.zh-CN.md",
-      "bytes": 10817,
-      "sha256": "841295964627b94fcf347b782afcda7370a0d317062be3a3e0c9ebbf393b4c41"
+      "bytes": 10722,
+      "sha256": "9d6da507827676ff943e3380331f5079ecc77b2c34f7c2dc661ec839c57fbe3b"
+    },
+    {
+      "path": "README.zh-CN.md.meta",
+      "bytes": 158,
+      "sha256": "8f3b0ffe8a2017431f9c239502b82158364a5ef739bf04fe4de87671523a9e20"
+    },
+    {
+      "path": "RELEASE-MANIFEST.json.meta",
+      "bytes": 158,
+      "sha256": "ba54bfc76d197ff4d1c76950d7af8a414bd9c42debc3bdf83713e9f43ff12ab8"
+    },
+    {
+      "path": "Runtime.meta",
+      "bytes": 172,
+      "sha256": "06b33c5ba402602675e75969054c563723643ea81ad53ad02e6d2c98fb75177b"
+    },
+    {
+      "path": "Runtime/Control.meta",
+      "bytes": 172,
+      "sha256": "7bfe6172a2a3bd7353268fbe70119b1891c6b47103a5c955a8a59fd01bbce451"
+    },
+    {
+      "path": "Runtime/Control/Generated.meta",
+      "bytes": 172,
+      "sha256": "f01d1d42a21211e128b3361052f30581064ec8d0e29deea68156a516b0d130fa"
     },
     {
       "path": "Runtime/Control/Generated/OneSayGeneratedModels.cs",
-      "bytes": 72695,
-      "sha256": "71b487757e64b7ef4b0f4869122e49e682aced02dc9a0522969da9742143073d"
+      "bytes": 73045,
+      "sha256": "58f82a4d19cb2c02704957369faf4f518607284cb6a36605499e90b06cfd2839"
+    },
+    {
+      "path": "Runtime/Control/Generated/OneSayGeneratedModels.cs.meta",
+      "bytes": 243,
+      "sha256": "54ede802d6655f1499ead23c9cfc618cd20b801005ea06b199bc593f8cca36b2"
     },
     {
       "path": "Runtime/Control/Generated/OneSayGeneratedSpec.cs",
-      "bytes": 153497,
-      "sha256": "7c03a57797c29ce611bdfe18e7a4981df867da658401b6d27e994f49506803e2"
+      "bytes": 153762,
+      "sha256": "12323e1d6c0bc1e6188473ba156f0751564e8220e4c9e5344bb39ecd34a1713f"
+    },
+    {
+      "path": "Runtime/Control/Generated/OneSayGeneratedSpec.cs.meta",
+      "bytes": 243,
+      "sha256": "f60b08a8c40d12323fa824e05567e16a2b69bcbe01c121d3826fa94cfd8f7bc1"
     },
     {
       "path": "Runtime/Control/OneSayCanonicalJson.cs",
@@ -69,9 +139,19 @@
       "sha256": "2b565e85840c18cae32fceced68d827080d8d4e7cffdcda516b0ee2d0cc77653"
     },
     {
+      "path": "Runtime/Control/OneSayCanonicalJson.cs.meta",
+      "bytes": 243,
+      "sha256": "b100e4a752cd64750dad285b55166993aff368f72890d9f05717e1167e57c35a"
+    },
+    {
       "path": "Runtime/Control/OneSayControlClient.cs",
       "bytes": 49162,
       "sha256": "6a6f6dcde75b531344feaf850b0a2247cfb396eaad81ca5961aac85b614bd92a"
+    },
+    {
+      "path": "Runtime/Control/OneSayControlClient.cs.meta",
+      "bytes": 243,
+      "sha256": "6f359a9f16190908a97fc155871ec40a48ee86765c2dbb268a41cf18ea729d68"
     },
     {
       "path": "Runtime/Control/OneSayException.cs",
@@ -79,9 +159,19 @@
       "sha256": "396f15743f29dacc8234d2604ff3c286656cf30eb51f51f6f72ce888f3f5e144"
     },
     {
+      "path": "Runtime/Control/OneSayException.cs.meta",
+      "bytes": 243,
+      "sha256": "5817d53ad3c2e2be70656f2b6bc69a29576371a2f07ab6ceb09e716825c6c0d1"
+    },
+    {
       "path": "Runtime/Control/OneSayHardwarePairing.cs",
       "bytes": 22224,
       "sha256": "e92e60f89a6f1410c8366cf685eef16ede2eab3aea09e1479b7fba4f2d46b4f7"
+    },
+    {
+      "path": "Runtime/Control/OneSayHardwarePairing.cs.meta",
+      "bytes": 243,
+      "sha256": "52959577bf0c9e0d8086aa186e496f78e6f1c5a92f1d7acb2e9a99d251dc2158"
     },
     {
       "path": "Runtime/Control/OneSayHttpTransport.cs",
@@ -89,9 +179,24 @@
       "sha256": "9ec2f9800a111c8fe18b9edace51f6f5cd8a419130d11633022129df3de31dd8"
     },
     {
+      "path": "Runtime/Control/OneSayHttpTransport.cs.meta",
+      "bytes": 243,
+      "sha256": "eae331ca73f24151db51af375614f21ec016d9064e31648b2e302dc7010fc616"
+    },
+    {
       "path": "Runtime/Control/OneSayIdempotency.cs",
       "bytes": 3455,
       "sha256": "4b6e0b2571e33685c83ec0e5439b114ed6cbc2518c510d661779727a31e3323f"
+    },
+    {
+      "path": "Runtime/Control/OneSayIdempotency.cs.meta",
+      "bytes": 243,
+      "sha256": "3cc9b756ba2f7cce207ba03dceba0165dfced7ede74eda30642e63ddbd2b86b9"
+    },
+    {
+      "path": "Runtime/LiveKit.meta",
+      "bytes": 172,
+      "sha256": "e86581ff6ec3f41fb161acaa2b21cf1b8e17e17b12aee5e65ac75e269edb3fdb"
     },
     {
       "path": "Runtime/LiveKit/OneSay.Sdk.LiveKit.asmdef",
@@ -99,9 +204,19 @@
       "sha256": "3d523a1e83f2433c4bcae6b47f7c67e7799977cf36dad65ccd51b3084ea4c03c"
     },
     {
+      "path": "Runtime/LiveKit/OneSay.Sdk.LiveKit.asmdef.meta",
+      "bytes": 166,
+      "sha256": "27cda758e7e5f6d14305d158642f518c3465ea75bbfb0c667845db81339809b0"
+    },
+    {
       "path": "Runtime/LiveKit/OneSayLiveKitBridge.cs",
       "bytes": 9672,
       "sha256": "cab811755bcac12add45831415510b78f459cbcb3ba4e5a6ae70f10157b68b9c"
+    },
+    {
+      "path": "Runtime/LiveKit/OneSayLiveKitBridge.cs.meta",
+      "bytes": 243,
+      "sha256": "de572b0dd207f03f82abf22d0dbd0ba610abcce3172fc9bd8d65d0248313d35e"
     },
     {
       "path": "Runtime/LiveKit/OneSayLiveKitMediaKeys.cs",
@@ -109,9 +224,24 @@
       "sha256": "448e8350e0c772a814f96d280261cbe319d201520a9ac758dd03e1a0f7b6bdc2"
     },
     {
+      "path": "Runtime/LiveKit/OneSayLiveKitMediaKeys.cs.meta",
+      "bytes": 243,
+      "sha256": "417a95690b713c85c2944c33785eca60803c3c7cb272164b22027344d07e7167"
+    },
+    {
       "path": "Runtime/OneSay.Sdk.asmdef",
       "bytes": 330,
       "sha256": "2e8f67cef09aab8b3ea9d8eae03e4fc7d30f1b31998c99cffef5cc1eafda5d1f"
+    },
+    {
+      "path": "Runtime/OneSay.Sdk.asmdef.meta",
+      "bytes": 166,
+      "sha256": "e176628f82a6dc8cdc90b51824e8405cd49eec0de525c8f8324f58f80b062c8f"
+    },
+    {
+      "path": "Runtime/Rtc.meta",
+      "bytes": 172,
+      "sha256": "ec64fabb7d4362f8b43e65e37340ebe5659c4df9f9e730173208c01b38a90f03"
     },
     {
       "path": "Runtime/Rtc/OneSayCallDiagnosis.cs",
@@ -119,9 +249,19 @@
       "sha256": "6541297fa17fb8b2cfbdcc3f1298e25fef4b4bbcdfe8deae5338f622b6caf525"
     },
     {
+      "path": "Runtime/Rtc/OneSayCallDiagnosis.cs.meta",
+      "bytes": 243,
+      "sha256": "73d969d3f15f8ae8038faf3463ddff634f6a0e92671923345c2b72af0a7cdea8"
+    },
+    {
       "path": "Runtime/Rtc/OneSayConsentStateMachine.cs",
       "bytes": 21220,
       "sha256": "7d1b326c0666f5fe98c3dd87cab42cb898d627869b2226b9406346d5260f7b98"
+    },
+    {
+      "path": "Runtime/Rtc/OneSayConsentStateMachine.cs.meta",
+      "bytes": 243,
+      "sha256": "a6eaaa2d57432850d11b92d244ad27c09135443e6a3ca83b71657f4b40cb404d"
     },
     {
       "path": "Runtime/Rtc/OneSayMediaKeyController.cs",
@@ -129,19 +269,39 @@
       "sha256": "89acce267afde0877838146bd58ddeb351d29a9f8b0b9d147f6ba2b98729a0f5"
     },
     {
+      "path": "Runtime/Rtc/OneSayMediaKeyController.cs.meta",
+      "bytes": 243,
+      "sha256": "d3075ac26fc36779d781cb43aeca9a46ce42c5d58de3d19dccd6252fbccd0947"
+    },
+    {
       "path": "Runtime/Rtc/OneSayTokenSource.cs",
       "bytes": 55456,
       "sha256": "1816c55212c993cfa9215beccb9e52c24b8afc08a09f6b265ae626db345fdd96"
     },
     {
+      "path": "Runtime/Rtc/OneSayTokenSource.cs.meta",
+      "bytes": 243,
+      "sha256": "e24c5413e251bf5ab0635380e1fea2e8b96560c6d99ce414ff10f8e44df49be7"
+    },
+    {
       "path": "SECURITY.md",
-      "bytes": 2719,
-      "sha256": "9f7deba8cffe5cb9726a054c4f03509d22b09e27714e3b6e6c4101051cfe9d12"
+      "bytes": 2706,
+      "sha256": "00fa751348fab3d83511ad286578ccac475c84a72e322e64eee376b720568885"
+    },
+    {
+      "path": "SECURITY.md.meta",
+      "bytes": 158,
+      "sha256": "3d3d899a7d5aeae12319dee7b5960277245d4f080ba4bdf82be1ff2e7f063bed"
     },
     {
       "path": "SECURITY.zh-CN.md",
-      "bytes": 2506,
-      "sha256": "f902913d24804bfed8d1ec6ab9d76ce54cd505346bb9cb49be098bc0a168fdca"
+      "bytes": 2469,
+      "sha256": "7c88dcb2c323aa0e7291d4d21556067bfcd4a9eb1fb147890d58f4a957316208"
+    },
+    {
+      "path": "SECURITY.zh-CN.md.meta",
+      "bytes": 158,
+      "sha256": "b7fefeb1520b0e1999153fbb9e5193b7be0ed7a6f261d8af8fb715c75ae7beea"
     },
     {
       "path": "Samples~/VoiceAgentStarter/OneSay.Sdk.Samples.VoiceAgentStarter.asmdef",
@@ -155,108 +315,133 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 1206,
-      "sha256": "8af0e6c03d8b086ff2ac963b0d9ab073626818f9847c8068ea0185441cb8ab67"
+      "bytes": 1143,
+      "sha256": "04757993327f6d58494f36c74fc8876a007bde454a5bbbfe220cd773448932c5"
     },
     {
-      "path": "assets/banner-dark-1280.png",
+      "path": "THIRD_PARTY_NOTICES.md.meta",
+      "bytes": 158,
+      "sha256": "b7a8db878d5815ade5883b94c275f9ccf15a2e5c406e6adbb25f9b8e43532c85"
+    },
+    {
+      "path": "assets~/banner-dark-1280.png",
       "bytes": 392740,
       "sha256": "7493e143f543e53a9d5c815aa9d086a06d5279d01e4d2085c35a2e6b63b00f00"
     },
     {
-      "path": "assets/banner-dark-640.png",
+      "path": "assets~/banner-dark-640.png",
       "bytes": 207283,
       "sha256": "73450d72cbc0815f91d75f1b2caa8af1ce6f8b768e77a8592a15ac3ffee9f36a"
     },
     {
-      "path": "assets/banner-light-1280.png",
+      "path": "assets~/banner-light-1280.png",
       "bytes": 232467,
       "sha256": "86d0e2e661693ac92e4c11e970022fc639ce893c4e6b483a3f0449847cb5f440"
     },
     {
-      "path": "assets/banner-light-640.png",
+      "path": "assets~/banner-light-640.png",
       "bytes": 124067,
       "sha256": "f95b66707d93d2de77d7690bbf26ecf34027cd1af4801071ef40b0c15994531e"
     },
     {
+      "path": "docs.meta",
+      "bytes": 172,
+      "sha256": "57bf3c0c55c8d87b477e0bc12cc48570d87d507ead3a09180c2e419409f73b81"
+    },
+    {
       "path": "docs/QUICKSTART.md",
-      "bytes": 12728,
-      "sha256": "9fc74ae964e91bd41f39a99ab8e4069e1eb0f1507d61c7551c56f713190ecac3"
+      "bytes": 13682,
+      "sha256": "d88dffa9bd7df4c0f41671c51d3f696a193e4e3212b8ccd3791d8b3df7d7cd88"
+    },
+    {
+      "path": "docs/QUICKSTART.md.meta",
+      "bytes": 158,
+      "sha256": "272600897d1f850f59019035afedad31093bdfac87339f61518814580e3ee34c"
     },
     {
       "path": "docs/QUICKSTART.zh-CN.md",
-      "bytes": 12198,
-      "sha256": "a1f5c0caa98a71a92e20fbe46296f004289d53d50c5ff640f8fa9bbbffb3c73e"
+      "bytes": 13163,
+      "sha256": "912c990de6d5e078b49b13be607cee73708b21946debb74c11ac10faf28e8d54"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/ConformanceTests.cs",
+      "path": "docs/QUICKSTART.zh-CN.md.meta",
+      "bytes": 158,
+      "sha256": "0bb3384a327f893d890191cced507f057a2066c38ea5427190f9d99a9e8b455f"
+    },
+    {
+      "path": "dotnet~/OneSay.Sdk.Tests/ConformanceTests.cs",
       "bytes": 31794,
       "sha256": "94c4fe83c6e23ae485d3de752a472989177318aad9fdf837ea260c74ba510636"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/ControlClientTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/ControlClientTests.cs",
       "bytes": 24203,
       "sha256": "5a655fd4d0aa8b8a9fd568c2eb0792837563bdc32d2f69b85781b8d1f417b1fc"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/LiveKitShimBridgeRunnerTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/LiveKitShimBridgeRunnerTests.cs",
       "bytes": 1733,
       "sha256": "140e188a7de1537c656181cfd8c156c148c743017f4875c57bcb1e73e50c2200"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/LoopbackHttpTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/LoopbackHttpTests.cs",
       "bytes": 18877,
       "sha256": "3ef1d375c761305fb4203bcb6e77015065823efc0b8e0dd2a72d3f741c148e24"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitBridgeVerificationTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitBridgeVerificationTests.cs",
       "bytes": 19839,
       "sha256": "d9cb0fb02117540c97834d3898d3952ea67728034cf6a2c5a5572a2ea5451f8f"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitMediaKeyVerificationTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitMediaKeyVerificationTests.cs",
       "bytes": 15222,
       "sha256": "6fdf3b5286054a1b8ace142703b066a9fa876713713083acbee052b9c5c41af2"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitUpstreamStubTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/LiveKitUpstreamStubTests.cs",
       "bytes": 13375,
       "sha256": "51a601140032b96be8dba5628f635bb42fe5a851e8be8b0f306278501b487ea4"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/OneSay.Sdk.LiveKitTests.csproj",
+      "path": "dotnet~/OneSay.Sdk.Tests/OneSay.Sdk.LiveKitTests/OneSay.Sdk.LiveKitTests.csproj",
       "bytes": 997,
       "sha256": "156ff33775cf235c84e782459e388330ea9dcd676cf5360cdfbfb79e095347eb"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/OneSay.Sdk.Tests.csproj",
+      "path": "dotnet~/OneSay.Sdk.Tests/OneSay.Sdk.Tests.csproj",
       "bytes": 949,
       "sha256": "353489093d716d2e0563983723ca69dc1775e3b71b360c70a5dc77052b542fbc"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/Program.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/Program.cs",
       "bytes": 600,
       "sha256": "0125de874277a2e5d837bdee57b85decd3c610150243158c2cedb39ffefd71d0"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/RtcTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/RtcTests.cs",
       "bytes": 77558,
       "sha256": "d145d6d169a02e7cca4218429858ec7a5b6fbed8be21060dd94ba4bbcb41d4be"
     },
     {
-      "path": "dotnet/OneSay.Sdk.Tests/TestRunnerTests.cs",
+      "path": "dotnet~/OneSay.Sdk.Tests/TestRunnerTests.cs",
       "bytes": 7453,
       "sha256": "7a6a7b8d3364a443e35239b18f5d417c27876b35af052c94b828a9ea82f7adea"
     },
     {
-      "path": "dotnet/OneSay.Sdk.csproj",
+      "path": "dotnet~/OneSay.Sdk.csproj",
       "bytes": 566,
       "sha256": "9eb91c9df32d314959a7fa06bda5222b838824970972a1b1f94809155496d011"
     },
     {
       "path": "package.json",
       "bytes": 966,
-      "sha256": "53a1d81f1e3b24e60408c0d9fdacbe1b46339702535ae8fd854a9a3925a360f6"
+      "sha256": "a84342622952c11de6aa0ac81b96303a4312b0667fd37b34323dab190c53629a"
+    },
+    {
+      "path": "package.json.meta",
+      "bytes": 163,
+      "sha256": "c34ba4ce82dfd2ac1afc824bf0e7c10dcdb6e87104766884bddcab0eb1ad315d"
     }
   ]
 }

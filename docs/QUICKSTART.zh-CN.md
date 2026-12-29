@@ -7,7 +7,7 @@
 ## 准备工作
 
 - **Unity 2022.3 LTS及以上版本**（UPM包`com.onesay.sdk`，C# 9.0），或`.NET SDK 8.0+`用于独立编译与离线自验证。
-- **`System.Text.Json`运行库说明：** `.NET 8+`与Unity 6+（`.NET` CoreCLR）内置`System.Text.Json`，零外部NuGet依赖。在Unity 2022.3 LTS（`.NET Standard 2.1`）中请通过NuGetForUnity安装`System.Text.Json`或将托管`System.Text.Json.dll`放入`Assets/Plugins/`。
+- **Unity中的`System.Text.Json`：** Unity 2022.3 LTS和Unity 6都不自带。请通过NuGetForUnity安装NuGet包`System.Text.Json` 8.0.5，或把它的`.NET Standard 2.0`版DLL及所依赖的DLL放入`Assets/Plugins/`。`.NET 8+`已内置。
 - 为目标Unity平台配置麦克风权限（iOS `NSMicrophoneUsageDescription`、Android `RECORD_AUDIO`、macOS麦克风使用说明）。
 - OneSay账号和项目。默认连接`OneSayEnvironment.Production`（`https://api.onesay.com`）；连接其他地域节点时传入`OneSayEnvironment.Custom("https://api.example.invalid")`。
 - 访客AI Agent通话：由自有后端或通话链接签发的43位`join_secret`。
@@ -21,7 +21,7 @@
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.2"
   }
 }
 ```
@@ -67,10 +67,32 @@ using var subscription = consentState.Subscribe(snapshot =>
     // snapshot.State（Granted / Denied / Withdrawn）与 snapshot.Epoch
 });
 
-// 授予或撤回访客对话内容传递同意：
-_ = await consentBridge.GrantVisitorConsentAsync(noticeVersion: "v1");
-_ = await consentBridge.WithdrawVisitorConsentAsync();
+// 由访客自己按下，按一次只发一次请求；失败时告诉访客，代码不重发。
+allowButton.onClick.AddListener(async () =>
+{
+    try
+    {
+        _ = await consentBridge.GrantVisitorConsentAsync(noticeVersion: "v1");
+    }
+    catch (OneSayException)
+    {
+        ShowMessage("We couldn't confirm your choice. Please press again.");
+    }
+});
+withdrawButton.onClick.AddListener(async () =>
+{
+    try
+    {
+        _ = await consentBridge.WithdrawVisitorConsentAsync();
+    }
+    catch (OneSayException)
+    {
+        ShowMessage("We couldn't confirm the withdrawal. Please press again.");
+    }
+});
 ```
+
+**只有访客自己按下，才能给出或撤回用户同意。** 授予和撤回方法只能在访客按下按钮的处理函数里调用，不能在加入、重连、定时器或后台调用。按一次只发一次请求。请求失败或没有收到答复时，告诉访客尚未确认，由访客再按一次；即使错误标记为可重试，也不要用代码自动重发。收到确认之前，状态应显示为“未确认”，不要显示为“未同意”，因为请求可能已经生效。只有撤回请求成功后，才能显示已撤回。
 
 `OneSayConsentBridge`会在`Connected`与`Reconnected`时同步`room.LocalParticipant.Attributes`，在`Reconnecting`期间不做任何断连或清理副作用。
 

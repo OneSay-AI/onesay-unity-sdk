@@ -1,4 +1,4 @@
-// Code generated from OneSay canonical specs (SHA-256: 9c61a10f7e416f55ba531180885985e4fa12a9cb907fe8fcde82a05b6931a778). DO NOT EDIT.
+// Code generated from OneSay canonical specs (SHA-256: 678c54d4c06dfe7db4c5d11409c624c0a33413ab2b4f1641c927b83c2187f71a). DO NOT EDIT.
 
 #nullable enable
 
@@ -1202,7 +1202,8 @@ namespace OneSay.Sdk.Control.Generated
             string createdAt,
             string updatedAt,
             string? lastSeenAt = null,
-            string? revokedAt = null)
+            string? revokedAt = null,
+            IReadOnlyDictionary<string, JsonElement>? callSetup = null)
         {
             Id = id ?? throw new ArgumentNullException(nameof(id));
             ProjectId = projectId ?? throw new ArgumentNullException(nameof(projectId));
@@ -1218,6 +1219,7 @@ namespace OneSay.Sdk.Control.Generated
             UpdatedAt = updatedAt ?? throw new ArgumentNullException(nameof(updatedAt));
             LastSeenAt = lastSeenAt;
             RevokedAt = revokedAt;
+            CallSetup = OneSayModelCollections.CopyOptionalReadOnlyJsonObject(callSetup);
         }
 
         [JsonPropertyName("id")]
@@ -1263,6 +1265,10 @@ namespace OneSay.Sdk.Control.Generated
         [JsonPropertyName("revoked_at")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? RevokedAt { get; }
+
+        [JsonPropertyName("call_setup")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public IReadOnlyDictionary<string, JsonElement>? CallSetup { get; }
     }
 
     /// <summary>Source schema: DevicePageEnvelope</summary>

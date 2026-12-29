@@ -27,7 +27,7 @@
 
 ## 依赖
 
-核心`OneSay.Sdk.Control`与`OneSay.Sdk.Rtc`命名空间仅依赖C# 9.0与标准`.NET` BCL（`.NET 8+`与Unity 6+已内置`System.Text.Json`，Unity 2022.3 LTS需通过NuGetForUnity或托管DLL引入`System.Text.Json`）。在Unity中使用实时WebRTC音视频时，应用直接安装未修改的上游[`livekit/client-sdk-unity`](https://github.com/livekit/client-sdk-unity)（`io.livekit.livekit-sdk`），列于[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。Unity项目的`Packages/packages-lock.json`记录构建时实际解析的包版本。如果你认为问题出在某个依赖中，请按上述方式告诉OneSay，也可以向其维护者报告。
+核心`OneSay.Sdk.Control`与`OneSay.Sdk.Rtc`命名空间仅依赖C# 9.0与标准`.NET` BCL（`System.Text.Json`在`.NET 8+`中内置，Unity项目需通过NuGetForUnity或DLL引入）。在Unity中使用实时WebRTC音视频时，应用直接安装未修改的上游[`livekit/client-sdk-unity`](https://github.com/livekit/client-sdk-unity)（`io.livekit.livekit-sdk`），列于[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。Unity项目的`Packages/packages-lock.json`记录构建时实际解析的包版本。如果你认为问题出在某个依赖中，请按上述方式告诉OneSay，也可以向其维护者报告。
 
 ## 你的责任
 

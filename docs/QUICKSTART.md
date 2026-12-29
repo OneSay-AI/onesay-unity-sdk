@@ -7,7 +7,7 @@ Connect a Unity 2022.3 LTS+ scene or `.NET 8` app to a OneSay AI Agent voice cal
 ## Prerequisites
 
 - **Unity 2022.3 LTS or later** (UPM package `com.onesay.sdk`, C# 9.0) or **`.NET SDK 8.0+`** for standalone builds and offline test verification.
-- **`System.Text.Json` runtime prerequisite:** `.NET 8+` and Unity 6+ (`.NET` CoreCLR) include `System.Text.Json` built in with zero external NuGet dependencies. On Unity 2022.3 LTS (`.NET Standard 2.1`), add `System.Text.Json` via NuGetForUnity or place managed `System.Text.Json.dll` in `Assets/Plugins/`.
+- **`System.Text.Json` in Unity:** Unity does not include it, neither Unity 2022.3 LTS nor Unity 6. Install the NuGet package `System.Text.Json` 8.0.5 with NuGetForUnity, or place its `.NET Standard 2.0` DLL and the DLLs it depends on in `Assets/Plugins/`. `.NET 8+` has it built in.
 - Microphone permissions configured for your Unity target platforms (iOS `NSMicrophoneUsageDescription`, Android `RECORD_AUDIO`, macOS microphone usage description).
 - A OneSay account and project. Defaults to `OneSayEnvironment.Production` (`https://api.onesay.com`); pass `OneSayEnvironment.Custom("https://api.example.invalid")` for another regional node.
 - For guest AI Agent calls: a 43-character `join_secret` minted by your backend or Agent Call Link.
@@ -21,7 +21,7 @@ Add both upstream LiveKit and OneSay to your Unity project's `Packages/manifest.
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.2"
   }
 }
 ```
@@ -67,10 +67,32 @@ using var subscription = consentState.Subscribe(snapshot =>
     // snapshot.State (Granted / Denied / Withdrawn) and snapshot.Epoch
 });
 
-// Grant or withdraw visitor conversation content delivery consent:
-_ = await consentBridge.GrantVisitorConsentAsync(noticeVersion: "v1");
-_ = await consentBridge.WithdrawVisitorConsentAsync();
+// The visitor's own press sends one request; a failure is shown and never repeated by code.
+allowButton.onClick.AddListener(async () =>
+{
+    try
+    {
+        _ = await consentBridge.GrantVisitorConsentAsync(noticeVersion: "v1");
+    }
+    catch (OneSayException)
+    {
+        ShowMessage("We couldn't confirm your choice. Please press again.");
+    }
+});
+withdrawButton.onClick.AddListener(async () =>
+{
+    try
+    {
+        _ = await consentBridge.WithdrawVisitorConsentAsync();
+    }
+    catch (OneSayException)
+    {
+        ShowMessage("We couldn't confirm the withdrawal. Please press again.");
+    }
+});
 ```
+
+**Only the visitor's own press gives or withdraws Consent.** Call the grant and withdraw methods only in the handler of that press: never at the join, on a reconnect, on a timer or in the background. One press sends one request. When it fails or no answer arrives, say that it is not confirmed and let the visitor press again; code never repeats it, even when the error is marked retryable. Until then, show Consent as unconfirmed, not as declined: the request may already have taken effect. Show Consent as withdrawn only after the request has succeeded.
 
 `OneSayConsentBridge` refreshes from `room.LocalParticipant.Attributes` on `Connected` and `Reconnected` and performs zero teardown or mutation during `Reconnecting`.
 

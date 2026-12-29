@@ -1,8 +1,8 @@
-<picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/banner-dark-640.png"><source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets/banner-light-640.png"><source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark-1280.png"><img alt="OneSay Unity SDK：面向Unity C#与.NET应用的实时语音和Control API" src="assets/banner-light-1280.png" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets~/banner-dark-640.png"><source media="(prefers-color-scheme: light) and (max-width: 600px)" srcset="assets~/banner-light-640.png"><source media="(prefers-color-scheme: dark)" srcset="assets~/banner-dark-1280.png"><img alt="OneSay Unity SDK：面向Unity C#与.NET应用的实时语音和Control API" src="assets~/banner-light-1280.png" width="100%"></picture>
 
 # OneSay Unity SDK
 
-为Unity 2022.3 LTS+游戏、XR场景及`.NET 8`应用接入OneSay实时语音、访客内容同意与RFC 8628硬件伴侣配对：基于OpenAPI生成的Control API契约层（在`.NET 8+` / Unity 6+下零外部NuGet依赖），与未修改上游[`livekit/client-sdk-unity`](https://github.com/livekit/client-sdk-unity)（`io.livekit.livekit-sdk`：`LiveKit.Room` / `Room.Connect(url, token, options)`）透明组合。
+为Unity 2022.3 LTS+游戏、XR场景及`.NET 8`应用接入OneSay实时语音、访客内容同意与RFC 8628硬件伴侣配对：基于OpenAPI生成的Control API契约层（在`.NET 8+`下零外部NuGet依赖），与未修改上游[`livekit/client-sdk-unity`](https://github.com/livekit/client-sdk-unity)（`io.livekit.livekit-sdk`：`LiveKit.Room` / `Room.Connect(url, token, options)`）透明组合。
 
 **预览版** · Unity 2022.3 LTS+（`com.onesay.sdk`） · C# 9.0 / `.NET 8` · [English](README.md) | [简体中文](README.zh-CN.md)
 
@@ -15,7 +15,7 @@
 | LiveKit原生组合 | `OneSayTokenSource`与`OneSayLiveKitBridge.ConnectAsync(room, tokenSource, options)`直接连接调用方持有的标准`LiveKit.Room`（三参`Room.Connect(url, token, options ?? new RoomOptions())`、原生`await connectOp`并保留Unity主线程上下文）并原样返回，不封装也不隐藏上游音频、视频、数据轨道或RPC接口 |
 | 双程序集解耦设计 | 核心`Runtime/OneSay.Sdk.asmdef`零LiveKit依赖（`"references": []`）；`Runtime/LiveKit/OneSay.Sdk.LiveKit.asmdef`在检测到`io.livekit.livekit-sdk`时通过`versionDefines`自动启用 |
 | 加入前准入模式 | 支持访客通话链接（`POST /v1/agent-calls/join`，可清零内存`byte[]` `rejoin_secret`轮换）、已认证房间准入（`POST /v1/rtc/connections`，内置HTTP 202 `<key>:ready-<n>`重试）及设备发起通话（`POST /v1/devices/{device_id}/agent-calls`） |
-| 精简标准库实现 | `OneSay.Sdk.Control`与`OneSay.Sdk.Rtc`仅基于C# 9.0 / `.NET`标准库编译（`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`，在`.NET 8+` / Unity 6+下零NuGet包），内置禁止3xx重定向与严格字节上限的有界`HttpClient`传输（Control `1 MiB` / RTC与访客`64 KiB`） |
+| 精简标准库实现 | `OneSay.Sdk.Control`与`OneSay.Sdk.Rtc`仅基于C# 9.0 / `.NET`标准库编译（`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`，在`.NET 8+`下零NuGet包），内置禁止3xx重定向与严格字节上限的有界`HttpClient`传输（Control `1 MiB` / RTC与访客`64 KiB`） |
 | Unity音频规范 | 绝不调用`AudioSettings.Reset()`，绝不触碰iOS `AVAudioSession`或Android `AudioManager`；由上游LiveKit FFI统一管理原生音频管线与硬件回声消除 |
 | 访客内容同意 | 提供线程安全单调`(state, epoch)`状态机`OneSayConsentStateMachine`、非侵入式`OneSayConsentBridge`（对称订阅`Connected` / `Reconnected` / `ParticipantAttributesChanged`，`Reconnecting`期间零副作用）以及直接席位`GrantVisitorConsentAsync`/`WithdrawVisitorConsentAsync` |
 | 可选E2EE媒体密钥 | `OneSayMediaKeyController`在加入时读取一次密钥，之后只在三种情况下重新读取：收到经LiveKit数据通道下发的服务端轮换通知、房间重连，或在加密错误、出现尚无密钥的发布者轨道后做有限次自愈；不做轮询。先安装接收方密钥，再安装本地发送方密钥，最后激活发送方密钥索引。后台刷新失败时保留已安装的密钥，不会挂断通话。使用LiveKit Unity时，E2EE加入会在准入和连接之前被拒绝并报`sdk.rtc_encryption`（`OneSayLiveKitE2ee`），因为已发布的`io.livekit.livekit-sdk`都无法按参与者安装密钥 |
@@ -25,13 +25,13 @@
 
 | 程序集 / 命名空间 | 依赖 | 职责 |
 | --- | --- | --- |
-| `OneSay.Sdk`（`OneSay.Sdk.Control`、`OneSay.Sdk.Rtc`） | C# 9.0 / `.NET` BCL + `System.Text.Json`（`.NET 8+` / Unity 6+内置；Unity 2022.3 LTS需通过NuGetForUnity或DLL引入） | 生成的OpenAPI操作描述与不可变DTO（`OneSay.Sdk.Control.Generated`）、`OneSayControlClient`、有界`OneSayHttpClientTransport`、`OneSayCanonicalJson`、`OneSayConsentDigest`、`OneSayAuthorityRevision`、`OneSayIdempotency`、`OneSayException`、`OneSayHardwarePairing`、`OneSayTokenSource`、`OneSayConsentStateMachine`、`OneSayConsentBridge`、`OneSayMediaKeyController`及`OneSayCallDiagnosis` |
+| `OneSay.Sdk`（`OneSay.Sdk.Control`、`OneSay.Sdk.Rtc`） | C# 9.0 / `.NET` BCL + `System.Text.Json`（`.NET 8+`内置；所有Unity版本都需通过NuGetForUnity或DLL引入） | 生成的OpenAPI操作描述与不可变DTO（`OneSay.Sdk.Control.Generated`）、`OneSayControlClient`、有界`OneSayHttpClientTransport`、`OneSayCanonicalJson`、`OneSayConsentDigest`、`OneSayAuthorityRevision`、`OneSayIdempotency`、`OneSayException`、`OneSayHardwarePairing`、`OneSayTokenSource`、`OneSayConsentStateMachine`、`OneSayConsentBridge`、`OneSayMediaKeyController`及`OneSayCallDiagnosis` |
 | `OneSay.Sdk.LiveKit`（`Runtime/LiveKit/`） | `OneSay.Sdk` + 上游`LiveKit`（`io.livekit.livekit-sdk`，`ONESAY_LIVEKIT_UNITY`） | 薄桥接`OneSayLiveKitBridge.ConnectAsync(Room, ...)`与`OneSayLiveKitBridge.AttachConsentBridge(Room, ...)`；明确的E2EE检查`OneSayLiveKitE2ee`；`OneSayLiveKitMediaKeySink`（`Room.E2EEManager.KeyProvider.SetKey`、`FrameCryptor.SetKeyIndex`）与`OneSayLiveKitMediaKeyBridge.Attach(Room, controller)`（订阅房间自身的`DataReceived`、`E2EeStateChanged`、`TrackSubscribed`、`LocalTrackPublished`、`Reconnected`和`Disconnected`事件） |
 
 ## 环境要求
 
 - **Unity 2022.3 LTS或更高版本**（UPM包`com.onesay.sdk`，C# 9.0），或`.NET SDK 8.0+`用于独立编译与离线自测。
-- **`System.Text.Json`前置说明：** `.NET 8+`与Unity 6+（`.NET` CoreCLR）内置`System.Text.Json`，无需任何外部NuGet包。在**Unity 2022.3 LTS**（`.NET Standard 2.1`配置）中使用时，请通过NuGetForUnity安装`System.Text.Json`，或在`Assets/Plugins/`下放入兼容的托管`System.Text.Json.dll`及其运行库依赖。
+- **Unity中的`System.Text.Json`：** 核心程序集需要它，而Unity 2022.3 LTS和Unity 6都不自带。请通过NuGetForUnity安装NuGet包`System.Text.Json` 8.0.5，或把它的`.NET Standard 2.0`版DLL及所依赖的DLL放入`Assets/Plugins/`。`.NET 8+`已内置。
 - **上游LiveKit Unity SDK（仅使用Control API时可选，接入实时WebRTC语音时必需）：** 安装[`livekit/client-sdk-unity`](https://github.com/livekit/client-sdk-unity)（`io.livekit.livekit-sdk`）。当项目中存在该包时，`Runtime/LiveKit/OneSay.Sdk.LiveKit.asmdef`会通过`versionDefines`自动定义`ONESAY_LIVEKIT_UNITY`。
 - **OneSay账号和项目。** 默认连接`OneSayEnvironment.Production`（`https://api.onesay.com`）。如需连接其他地域节点，请传入`OneSayEnvironment.Custom(url)`；实时媒体地址由加入前准入响应动态下发。
 
@@ -43,7 +43,7 @@
 
 ```text
 https://github.com/livekit/client-sdk-unity.git
-https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1
+https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.2
 ```
 
 或直接将依赖写入Unity项目的`Packages/manifest.json`：
@@ -52,7 +52,7 @@ https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1
 {
   "dependencies": {
     "io.livekit.livekit-sdk": "https://github.com/livekit/client-sdk-unity.git",
-    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1"
+    "com.onesay.sdk": "https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.2"
   }
 }
 ```
@@ -60,8 +60,8 @@ https://github.com/OneSay-AI/onesay-unity-sdk.git#v0.2.1
 ### 独立`.NET 8`编译与自验证
 
 ```bash
-dotnet build dotnet/OneSay.Sdk.Tests/OneSay.Sdk.Tests.csproj -warnaserror
-dotnet run --no-build --project dotnet/OneSay.Sdk.Tests/OneSay.Sdk.Tests.csproj
+dotnet build dotnet~/OneSay.Sdk.Tests/OneSay.Sdk.Tests.csproj -warnaserror
+dotnet run --no-build --project dotnet~/OneSay.Sdk.Tests/OneSay.Sdk.Tests.csproj
 ```
 
 ## 快速入门
